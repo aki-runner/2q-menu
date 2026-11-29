@@ -4,7 +4,7 @@
 
 ## いまの状態
 
-- 公開：https://2q.akirunner.com （v1.2.0）。2q-menu.pages.dev も同じ
+- 公開：https://2q.akirunner.com （v1.3.0：今週の7日を今日より上に、今日のカードを詰めた。2026-11-29 v2 スレッド）。2q-menu.pages.dev も同じ
 - リポジトリ：aki-runner/2q-menu（Public）。main に push すると Cloudflare Pages「2q-menu」が自動で公開（1〜2分）
   - GitHub の Cloudflare アプリの対象リポジトリに 2q-menu を追加済み（これが無いと自動公開されない）
 - 元のコード：akirunner.com の記事 `src/content/posts/2026/11/02/daniels-2q-weekly-menu/index.md`（aki-runner/akirunner-site、本番ブランチ import-wordpress）の中のツール
@@ -38,6 +38,8 @@
 - 時期ごとの%（準備80・基礎85・強化90・ピーク100、8週前だけ90）がグラフで分かるように
 
 ## 残り（次にやること）
+
+- 周知（下の1〜3）はまだしない（2026-11-29 決定）。先にマニュアル記事 akirunner-site PR #25（/2026/11/29/2q-menu-guide/、v1.3.0 の画面）を作った。マージ（公開）はオーナーの指示待ち
 
 1. ほかのツールのフッター「akirunner のほかのツール」に 2Q MENU を足す：RUNPACE（aki-runner/runpace）・RACE READY（aki-runner/race-ready）・PACE BAND（aki-runner/paceband）・COURSE 3D（aki-runner/route-relief）・ハキクラベ。リポジトリごとに PR。アイコンができるまでは仮
 2. akirunner.com のツール一覧（akirunner-site の `src/site.config.ts` の tools。今は記事 `/2026/11/02/daniels-2q-weekly-menu/` を指している）を 2q.akirunner.com に向ける
