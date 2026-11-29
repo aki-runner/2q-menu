@@ -194,3 +194,43 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 #akm .lim .num{font-weight:700}
 #akm .lim .pill{text-align:center}
 #akm .chartwrap svg.nr .sl,#akm .chartwrap svg.nr .pc{font-size:10px}
+/* 1.1.0 画面の組み替え：上に状態・今日・今週、設定はシート */
+#akm .a-status{order:1}#akm .a-today{order:2}#akm .a-week{order:3}#akm .a-plan{order:4}#akm .a-check{order:5}#akm .a-change{order:6}
+#akm .st-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#akm .st-race{font-weight:700}
+#akm .st-race b{font-family:Manrope,-apple-system,sans-serif;font-size:1.6em;font-weight:800;color:var(--acc);margin:0 2px}
+#akm .st-set{padding:6px 14px}
+#akm .st-tags{display:flex;flex-wrap:wrap;gap:6px}
+#akm .st-tags span{border-radius:999px;padding:1px 10px;font-size:.82em;font-weight:700;background:var(--chip);color:var(--sub)}
+#akm .st-tags .tg-ph{background:transparent;border:1px solid var(--acc);color:var(--acc)}
+#akm .st-tags .tg-ef.hard{background:var(--acc);color:var(--onacc)}
+#akm .st-note{font-size:.85em;color:var(--sub);margin:0}
+#akm .st-note .warn{display:block;margin-top:4px}
+/* 今日は小さめ */
+#akm .today{gap:8px;padding:14px 16px}
+#akm .today-title{font-size:1.15em;margin:2px 0 0}
+#akm .today-km{font-size:1.9em}
+#akm .today .navbtn{width:34px;height:34px}
+/* 今週の7日：週の移動とメニューを1枚に */
+#akm .a-week .weeknav{margin-bottom:2px}
+#akm .day{padding:8px 4px}
+#akm .day .ttl .sub{font-size:.78em}
+/* この週を変える */
+#akm .a-change summary{font-weight:800}
+#akm .change-in{display:grid;gap:12px;margin-top:12px}
+/* 体重の線 */
+#akm .wl{fill:none;stroke:var(--text);stroke-width:1.5}
+#akm .wd{fill:var(--text)}
+#akm .wt{font-weight:700;fill:var(--text)}
+/* 設定のシート */
+#akm dialog.sheet{border:0;padding:0;margin:0;max-width:none;max-height:none;background:transparent;color:var(--text)}
+#akm dialog.sheet::backdrop{background:rgba(5,10,18,.55)}
+#akm dialog.sheet[open]{position:fixed;inset:auto 0 0 0;width:100%;height:88vh}
+#akm .sheet-in{background:var(--bg);height:100%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px;display:grid;gap:12px;align-content:start;font-size:15px}
+#akm .sheet-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;background:var(--bg);padding:6px 0;z-index:1}
+#akm .sheet .sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+@media (min-width:760px){
+  #akm dialog.sheet[open]{inset:0 0 0 auto;width:460px;height:100vh}
+  #akm .sheet-in{border-radius:0}
+}
+@media (min-width:980px){#akm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
