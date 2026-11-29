@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://2q.akirunner.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1.1.0">
+<link rel="stylesheet" href="style.css?v=1.2.0">
 <meta name="google-adsense-account" content="ca-pub-2476309358811533">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DR5P3FKQ7E"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DR5P3FKQ7E');</script>
@@ -37,32 +37,26 @@
 
 <div id="akm">
 <div class="col colL">
-<section class="panel a-status" id="akm-status">
-    <div class="st-top"><div class="st-race" id="akm-stRace"></div><button class="btn ghost st-set" type="button" id="akm-openSet" aria-haspopup="dialog">設定</button></div>
+<section class="topbar a-top" id="akm-status">
+    <div class="st-race" id="akm-stRace"></div>
     <div class="st-tags" id="akm-stTags"></div>
-    <p class="st-note" id="akm-stNote"></p>
+    <button class="btn ghost st-set" type="button" id="akm-openSet" aria-haspopup="dialog">設定</button>
   </section>
 
 <section class="panel today a-today" id="akm-today" aria-live="polite"></section>
 
 <section class="panel a-week">
-
     <div class="weeknav">
       <button class="navbtn" type="button" id="akm-prevWeek" aria-label="前の週">‹</button>
       <div class="wk" id="akm-weekLabel"></div>
       <button class="navbtn" type="button" id="akm-nextWeek" aria-label="次の週">›</button>
     </div>
-  
-
-    <div class="row" style="justify-content:space-between">
-      <div class="hh">この週のメニュー</div>
-      <button class="btn ghost" id="akm-resetWeek" type="button">この週を元に戻す</button>
-    </div>
-    <div class="pacebar" id="akm-paceBar"></div>
-    <div class="week" id="akm-week"></div>
-    <div class="sum" id="akm-sum"></div>
-  
+    <div class="wkprog" id="akm-wkProg"></div>
+    <div class="strip" id="akm-strip"></div>
+    <div id="akm-stNote"></div>
   </section>
+
+<section class="panel a-outlook" id="akm-outlook"></section>
 </div>
 <div class="col colR">
 <section class="panel a-plan" id="akm-plan" hidden>
@@ -80,7 +74,7 @@
 
 <section class="panel a-change">
     <details id="akm-changeDetails">
-      <summary>この週を変える（%・Q1/Q2・メニュー一覧）</summary>
+      <summary>この週を変える（%・Q1/Q2・日ごとの書き換え）</summary>
       <div class="change-in">
 
     <div class="hh">この週の週間距離</div>
@@ -98,6 +92,13 @@
       <label>Q2の内容<select id="akm-q2Sel"></select></label>
     </div>
   
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <div class="hh">この週のメニュー（日をタップして書き換え）</div>
+          <button class="btn ghost" id="akm-resetWeek" type="button">この週を元に戻す</button>
+        </div>
+        <div class="pacebar" id="akm-paceBar"></div>
+        <div class="week" id="akm-week"></div>
+        <div class="sum" id="akm-sum"></div>
         <div class="hh" style="margin-top:8px">メニュー一覧（この週の距離で）</div>
         
     <p class="note">ダニエルズの上限（Mは週間距離の20%、Tは1回10%、ロング走は25〜30%）で距離を計算しています。「Q1にする」「Q2にする」でこの週のメニューに入ります。</p>
@@ -176,6 +177,25 @@
   </section>
   </div>
 </dialog>
+
+<dialog id="akm-first" class="sheet first" aria-label="はじめに">
+  <div class="sheet-in">
+    <div class="sheet-head"><div class="hh">はじめに3つだけ</div></div>
+    <section class="sec">
+      <label>レース日<input id="akm-f_race" type="date"></label>
+      <div class="grid2">
+        <label>直近のレース（10km以上）<select id="akm-f_dist"><option value="10000">10km</option><option value="15000">15km</option><option value="21097.5">ハーフ</option><option value="42195">フル</option></select></label>
+        <label>タイム（例 41:30、1:32:00）<input id="akm-f_time" type="text" inputmode="numeric"></label>
+      </div>
+      <span class="note" id="akm-f_out">タイムからVDOTを出します</span>
+      <label>いちばん多い週の距離（km）<input id="akm-f_peak" type="number" min="30" max="200" step="1" inputmode="numeric" placeholder="例 70"></label>
+      <label>CP（W・パワー計がある人だけ）<input id="akm-f_cp" type="number" inputmode="numeric" placeholder="なければ空"></label>
+      <p class="note">予想VDOT・体重・曜日などは、あとで「設定」から変えられます。入れた数字はこの端末のブラウザにだけ保存します。</p>
+      <div class="row"><button class="btn" type="button" id="akm-f_go">この内容で作る</button><button class="btn ghost" type="button" id="akm-f_skip">サンプル（akirunnerの数字）で見る</button></div>
+      <p class="note warn" id="akm-f_err"></p>
+    </section>
+  </div>
+</dialog>
 </div>
 
   <div class="adslot" id="ad-bottom" hidden><div class="adlabel">広告</div><div class="adbox"></div></div>
@@ -206,6 +226,6 @@
   </section>
 </footer>
 
-<script src="app.js?v=1.1.0"></script>
+<script src="app.js?v=1.2.0"></script>
 </body>
 </html>

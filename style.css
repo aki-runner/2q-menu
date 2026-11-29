@@ -239,3 +239,47 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 #akm .st-list li .pill{text-align:center}
 #akm .st-list li b{font-weight:800}
 #akm .st-warn{font-size:.82em;margin:2px 0 0}
+/* 1.2.0 今日・今週・見通し */
+#akm .a-top{order:0}#akm .a-today{order:1}#akm .a-week{order:2}#akm .a-outlook{order:3}#akm .a-plan{order:4}#akm .a-check{order:5}#akm .a-change{order:6}
+#akm .topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#akm .topbar .st-race{font-weight:700}
+#akm .topbar .st-tags{flex:1}
+#akm .topbar .st-set{margin-left:auto;padding:6px 14px}
+#akm .today-top{gap:6px}
+#akm .today-top .today-day{flex:1;text-align:center}
+#akm .dchk{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;color:transparent;font-weight:800;cursor:pointer;padding:0;font-size:16px}
+#akm .dchk:hover{color:var(--faint)}
+#akm .dchk.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+#akm .wkprog .wp-h{display:flex;justify-content:space-between;font-size:.85em;color:var(--sub)}
+#akm .wkprog .wp-h b{color:var(--text);font-weight:800}
+#akm .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#akm .sc{position:relative;display:grid;gap:1px;justify-items:center;padding:6px 0 5px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;cursor:pointer;min-width:0}
+#akm .sc .sd{font-size:.72em;color:var(--sub)}
+#akm .sc .sk{font-size:.8em;font-weight:800}
+#akm .sc .sm{font-size:.72em;color:var(--sub);font-weight:700}
+#akm .sc.q{background:var(--text);color:var(--surface);border-color:var(--text)}
+#akm .sc.q .sd,#akm .sc.q .sm{color:var(--surface);opacity:.75}
+#akm .sc.rc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+#akm .sc.now{box-shadow:0 0 0 2px var(--acc) inset}
+#akm .sc.sel{outline:2px solid var(--acc);outline-offset:1px}
+#akm .sc .sv{position:absolute;top:-6px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:10px;line-height:16px;font-weight:800}
+#akm .ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92em}
+#akm .ol li{display:grid;grid-template-columns:5.2em 1fr;gap:8px}
+#akm .ol li span:first-child{color:var(--sub)}
+#akm .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#akm .tile{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+#akm .tile span{font-size:.78em;color:var(--sub)}
+#akm .tile b{font-size:1.25em;font-weight:800}
+#akm .tile small{font-size:.8em;color:var(--sub)}
+#akm .tile small.warn{color:var(--acc);font-weight:700}
+#akm .tile.wide{grid-column:span 2}
+#akm dialog.first[open]{height:auto;max-height:92vh}
+@media (min-width:760px){#akm dialog.first[open]{inset:0;margin:auto;width:460px;height:auto;border-radius:18px}#akm dialog.first .sheet-in{border-radius:18px}}
+#akm .topbar{display:grid;grid-template-columns:1fr auto;align-items:center}
+#akm .topbar .st-tags{grid-column:1/-1;grid-row:2}
+#akm .topbar .st-set{grid-column:2;grid-row:1}
+@media (max-width:560px){
+  h1{font-size:20px;margin:16px 0 4px}
+  .lead{font-size:13px;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .howto{margin:0 0 12px;font-size:13px}
+}

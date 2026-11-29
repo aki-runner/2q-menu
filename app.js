@@ -227,10 +227,11 @@ function renderPlan(){
   const keep=weekOffset;
   // 今週から見たレースまでの週数
   weekOffset=0;const n0=S.auto?weeksToRace():null;
-  const box=$('plan');WP=null;
+  const box=$('plan');WP=null;WKS=null;
   if(!S.auto||n0==null||n0<1){box.hidden=true}else{
     box.hidden=false;const ws=[];
     for(let o=0;o<n0;o++){weekOffset=o;const w=weekData();w.o=o;ws.push(w)}
+    WKS=ws;
     const cw=$('planChart').clientWidth||560,per=Math.max(16,Math.min(36,(cw-36)/ws.length)),gap=per>=30?8:3,bw=per-gap,narrow=per<32,x0=30,top=26,h=150,y0=top+h,maxKm=Math.max(...ws.map(w=>Math.max(w.km,w.z.E+w.z.M+w.z.T)),1),sc=h/maxKm;
     const W=x0+ws.length*(bw+gap)+4;let g='';
     const step=maxKm>120?50:maxKm>60?25:10;
@@ -280,32 +281,52 @@ function weightPlan(ws){const wn=+S.wNow,wg=+S.wGoal;if(!(wn>0)||!(wg>0))return 
   const rate=need>0&&L?need/L:0,cap=wn*0.005;let cur=wn;const t=ws.map((w,i)=>{const v=Math.round(cur*10)/10;if(loss[i]&&rate>0)cur=Math.max(wg,cur-rate);return v});
   let last=-1;loss.forEach((v,i)=>{if(v)last=i});return {now:wn,goal:wg,need,L,rate,cap,loss,t,last}}
 function effortOf(n,p){if(!p)return null;if(p.race)return 'レース週';if(p.recover)return '回復の時期';if(n===8)return '抑える週（回復）';if(n<=3)return '量を減らす週';if(p.phase==='強化期'||p.phase==='ピーク期')return '頑張る時期';return 'ふつうに積む'}
+const fmtT=t=>{t=Math.round(t);return Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+let WKS=null;
 function renderStatus(){
-  const {n,p,km}=weekSetup();const r=parseISO(S.raceDate);
+  const {n,p,km}=weekSetup();const r=parseISO(S.raceDate);const days=buildWeek();const mon=curMonday();
   const n0=(()=>{if(!r)return null;return Math.round((raceAnchor(r)-mondayOf(new Date()))/(7*DAY))+1})();
+  if(!S.done)S.done={};
+  // 細い帯
   $('stRace').innerHTML=!r?'レース日を設定してください':(n0>=1?'レースまで <b class="num">'+n0+'</b> 週・'+md(r):'レース '+md(r)+'（過ぎています）');
-  const tags=[];if(S.auto&&p){tags.push('<span class="tg-ph">'+p.phase+'</span>');const e=effortOf(n,p);if(e&&e!==p.phase)tags.push('<span class="tg-ef'+(e==='頑張る時期'?' hard':'')+'">'+e+'</span>')}else tags.push('<span class="tg-ef">自動で組む：オフ</span>');
-  tags.push('<span class="tg-km num">'+km+'km</span>');
-  let wn='';
-  if(WP){const i=weekOffset;const inLoss=i>=0&&i<WP.loss.length&&WP.loss[i];
-    if(WP.need<=0){tags.push('<span class="tg-w">体重キープ</span>');wn='体重キープ（目標に届いています）。'}
-    else if(WP.L===0){tags.push('<span class="tg-w">体重キープ</span>');wn='体重キープ（減量する時期は過ぎています）。'}
-    else{const end=new Date(mondayOf(new Date()).getTime()+((WP.last+1)*7-1)*DAY);
-      tags.push(inLoss?'<span class="tg-w">減量する時期</span>':'<span class="tg-w">体重キープ</span>');
-      wn=(inLoss?'−'+WP.rate.toFixed(2)+'kg/週・'+md(end)+'までに'+WP.goal.toFixed(1)+'kg':'体重キープ（目標'+WP.goal.toFixed(1)+'kg）')+'。';
-      }
-    if(p&&p.race)wn='体重キープ（カーボで少し増えてもいい）。'}
-  else if(S.wNow||S.wGoal){wn=S.auto?'':'体重の目安は「レース日から自動で組む」のときに出ます。'}
+  const tags=[];if(S.auto&&p){tags.push('<span class="tg-ph">'+p.phase+'</span>');const e=effortOf(n,p);if(e&&e!==p.phase)tags.push('<span class="tg-ef'+(e==='頑張る時期'?' hard':'')+'">'+e+'</span>')}
   $('stTags').innerHTML=tags.join('');
-  // この週の中身を箇条書きに（Q1・Q2・ジョグ・休養・本番・体重）
-  const days=buildWeek(),li=[],nm=t=>String(t||'').replace(/^Q[12]：/,'');
+  // 今日のカード：チェックと明日
+  const vd=new Date(mon.getTime()+viewDay*DAY),vk=iso(vd),t=days[viewDay],dn=!!S.done[vk];
+  const tc=$('today');const ck=document.createElement('button');ck.type='button';ck.className='dchk'+(dn?' on':'');ck.setAttribute('aria-pressed',dn);ck.setAttribute('aria-label',dn?'チェックを外す':'走ったらチェック');ck.textContent='✓';
+  ck.onclick=()=>{if(S.done[vk])delete S.done[vk];else S.done[vk]={km:(t.countKm===false||t.kind==='R')?0:+t.km||0,k:t.kind};save();render()};
+  const top=tc.querySelector('.today-top');if(top)top.insertBefore(ck,top.lastElementChild);
+  const nd=viewDay<6?days[viewDay+1]:null;if(nd){const p2=document.createElement('p');p2.className='note';p2.textContent='明日：'+nd.title.replace(/^Q[12]：/,'')+(+nd.km?' '+f1(nd.km)+'km':'');tc.appendChild(p2)}
+  // 今週：進み具合・7マス・箇条書き
+  let dkm=0;days.forEach((x,i)=>{const o=S.done[iso(new Date(mon.getTime()+i*DAY))];if(o)dkm+=o.km});
+  $('wkProg').innerHTML='<div class="wp-h"><span>チェック済み</span><span class="num"><b>'+f1(dkm)+'</b> / '+km+'km</span></div><div class="ckb"><i style="width:'+Math.min(100,km?dkm/km*100:0)+'%"></i></div>';
+  $('strip').innerHTML=days.map((x,i)=>{const k=iso(new Date(mon.getTime()+i*DAY)),lb=x.kind==='R'?'休':x.kind==='RACE'?'本番':x.kind;
+    return '<button type="button" class="sc'+(x.kind==='Q1'||x.kind==='Q2'?' q':'')+(x.kind==='RACE'?' rc':'')+(i===viewDay?' sel':'')+(weekOffset===0&&i===todayIdx()?' now':'')+(S.done[k]?' done':'')+'" data-di="'+i+'"><span class="sd">'+x.d+'</span><span class="sk">'+lb+'</span><span class="sm num">'+(x.kind==='RACE'?'':(+x.km?f1(x.km):'–'))+'</span>'+(S.done[k]?'<span class="sv">✓</span>':'')+'</button>'}).join('');
+  $('strip').querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{viewDay=+b.dataset.di;openEditor=null;render()});
+  const li=[],nm=t=>String(t||'').replace(/^Q[12]：/,'');
   days.filter(x=>x.kind==='Q1'||x.kind==='Q2').forEach(x=>li.push(['<span class="pill p-Q">'+x.kind+'</span>',x.d+'　'+nm(x.title),f1(x.km)+'km']));
   const es=days.filter(x=>x.kind==='E'&&+x.km>0);
   if(es.length){const ks=es.map(x=>+x.km),lo=Math.min(...ks),hi=Math.max(...ks);li.push(['<span class="pill p-E">E</span>','ジョグ '+es.length+'日',(lo===hi?f1(lo):f1(lo)+'〜'+f1(hi))+'km'])}
   const rs=days.filter(x=>x.kind==='R');if(rs.length)li.push(['<span class="pill p-R">休</span>','休養 '+rs.map(x=>x.d).join('・'),'']);
   const rc=days.find(x=>x.kind==='RACE');if(rc)li.push(['<span class="pill p-RACE">本番</span>','レース '+rc.d,'42.195km']);
-  if(WP)li.push(['<span class="pill p-R">kg</span>',wn.replace(/<[^>]+>/g,'').split('。')[0]||'',''] );
-  $('stNote').innerHTML='<ul class="st-list">'+li.map(r=>'<li>'+r[0]+'<span>'+r[1]+'</span><b class="num">'+r[2]+'</b></li>').join('')+'</ul>'+(WP&&WP.rate>WP.cap+1e-9&&WP.need>0&&WP.L&&WP.loss[weekOffset]?'<p class="warn st-warn">1週間 '+WP.rate.toFixed(2)+'kg は速すぎます（目安は体重の0.5%＝'+WP.cap.toFixed(2)+'kg/週まで）</p>':'');
+  $('stNote').innerHTML='<ul class="st-list">'+li.map(r=>'<li>'+r[0]+'<span>'+r[1]+'</span><b class="num">'+r[2]+'</b></li>').join('')+'</ul>';
+  // 見通し
+  const o=[];const base=mondayOf(new Date());const wd=i=>md(new Date(base.getTime()+i*7*DAY));
+  if(S.auto&&WKS&&weekOffset>=0&&weekOffset<WKS.length){const ph=WKS[weekOffset].p.phase;let a=weekOffset,b=weekOffset;while(a>0&&WKS[a-1].p.phase===ph)a--;while(b<WKS.length-1&&WKS[b+1].p.phase===ph)b++;
+    let line=ph+' '+(weekOffset-a+1)+'/'+(b-a+1)+'週目';if(b+1<WKS.length)line+='　次は'+WKS[b+1].p.phase+'（'+wd(b+1)+'〜）';o.push(['時期',line]);
+    const ms=[];WKS.forEach((w,i)=>{if(i<=weekOffset)return;if(w.p.phase==='ピーク期'&&WKS[i-1]&&WKS[i-1].p.phase!=='ピーク期')ms.push([i,'ピーク期に入る']);if(w.n===6)ms.push([i,'Mがいちばん長い週（M '+f1(w.mMax)+'km）']);if(w.n===3)ms.push([i,'テーパーに入る']);if(w.n===1)ms.push([i,'レース週'])});
+    if(ms.length)o.push(['次の山場',(ms[0][0]-weekOffset)+'週後（'+wd(ms[0][0])+'〜）'+ms[0][1]])}
+  const dv=Object.values(S.done);if(dv.length){const tk=dv.reduce((a,x)=>a+(+x.km||0),0),tq=dv.filter(x=>x.k==='Q1'||x.k==='Q2').length;o.push(['ここまで',dv.length+'日・'+f1(tk)+'km・Q '+tq+'回'])}
+  const tN=S.vRace?fmtT(timeFor(42195,S.vRace)):'',tG=S.vGoal?fmtT(timeFor(42195,S.vGoal)):'';
+  let h='<div class="hh">見通し</div><ul class="ol">'+o.map(r=>'<li><span>'+r[0]+'</span><span>'+r[1]+'</span></li>').join('')+'</ul>';
+  h+='<div class="tiles"><div class="tile"><span>今の実力（VDOT '+S.vRace+'）</span><b class="num">'+tN+'</b></div><div class="tile"><span>本番の目標（予想VDOT '+S.vGoal+'）</span><b class="num">'+tG+'</b></div>';
+  if(WP){const inLoss=weekOffset>=0&&weekOffset<WP.loss.length&&WP.loss[weekOffset];let w='';
+    if(WP.need<=0)w='目標に届いています。体重キープ';else if(!WP.L)w='減量する時期は過ぎています。体重キープ';
+    else{const end=new Date(base.getTime()+((WP.last+1)*7-1)*DAY);w=(inLoss?'−'+WP.rate.toFixed(2)+'kg/週・':'この週は体重キープ・')+md(end)+'までに目標'}
+    if(p&&p.race)w='体重キープ（カーボで少し増えてもいい）';
+    h+='<div class="tile wide"><span>体重</span><b class="num">'+WP.now.toFixed(1)+' → '+WP.goal.toFixed(1)+'kg</b><small>'+w+'</small>'+(WP.rate>WP.cap+1e-9&&WP.need>0&&WP.L&&inLoss?'<small class="warn">1週間 '+WP.rate.toFixed(2)+'kg は速すぎます（目安は体重の0.5%＝'+WP.cap.toFixed(2)+'kg/週まで）</small>':'')+'</div>'}
+  h+='</div><p class="note">タイムはダニエルズのVDOTからのフル換算。体重は目安（準備期〜強化期で減らし、ピーク期からはキープ）。</p>';
+  $('outlook').innerHTML=h;
   $('peakKmView').value=S.peak;$('s_wNow').value=S.wNow||'';$('s_wGoal').value=S.wGoal||'';
 }
 
@@ -339,6 +360,16 @@ $('openSet').addEventListener('click',()=>{try{dlg.showModal()}catch(e){dlg.setA
 $('closeSet').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 ['wNow','wGoal'].forEach(k=>$('s_'+k).addEventListener('change',e=>{const v=parseFloat(e.target.value);S[k]=v>0?v:0;save();render();$('saveNote').textContent='保存しました'}));
+
+const firstRun=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
+const fd=$('first');let fV=null;
+const fCalc=()=>{const sec=parseT($('f_time').value),d=+$('f_dist').value;fV=sec?Math.round(vdotOf(d,sec)*10)/10:null;$('f_out').textContent=fV?'VDOT '+fV+'（フル換算 '+fmtT(timeFor(42195,fV))+'）':'タイムからVDOTを出します'};
+$('f_time').addEventListener('input',fCalc);$('f_dist').addEventListener('change',fCalc);
+$('f_go').addEventListener('click',()=>{const rd=$('f_race').value,pk=parseInt($('f_peak').value,10),cp=parseFloat($('f_cp').value)||0;
+  if(!parseISO(rd)||!fV||!(pk>=30&&pk<=200)){$('f_err').textContent='レース日・タイム・距離（30〜200km）を入れてください';return}
+  S=JSON.parse(JSON.stringify(DEF));S.raceDate=rd;S.vRace=fV;S.vGoal=fV;S.peak=pk;S.cp=cp;S.done={};DAYS=DAYS_SUN;weekOffset=0;viewDay=todayIdx();save();fd.close();render()});
+$('f_skip').addEventListener('click',()=>{save();fd.close()});
+if(firstRun){try{fd.showModal()}catch(e){fd.setAttribute('open','')}}
 render();
 let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(renderPlan,150)});
 })();
