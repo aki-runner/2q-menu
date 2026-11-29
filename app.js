@@ -106,8 +106,8 @@ function buildWeek(){
     const q1=q1Options(km).find(x=>x.id===q1id)||q1Options(km)[0];
     const q2=q2Options(km).find(x=>x.id===q2id)||q2Options(km)[0];
     days=DAYS.map((d,i)=>dayObj(i,{kind:'E'}));
-    days[S.q1Day]=dayObj(S.q1Day,{kind:'Q1',title:'Q1：'+q1.name,txt:partsTxt(q1),km:total(q1.parts),zones:[...new Set(q1.parts.map(x=>x[0]))],memo:q1.memo});
-    if(S.q2Day!==S.q1Day)days[S.q2Day]=dayObj(S.q2Day,{kind:'Q2',title:'Q2：'+q2.name,txt:partsTxt(q2),km:total(q2.parts),zones:[...new Set(q2.parts.map(x=>x[0]))],memo:q2.memo});
+    days[S.q1Day]=dayObj(S.q1Day,{kind:'Q1',title:'Q1：'+q1.name,txt:partsTxt(q1),km:total(q1.parts),zones:[...new Set(q1.parts.map(x=>x[0]))],memo:q1.memo,parts:q1.parts});
+    if(S.q2Day!==S.q1Day)days[S.q2Day]=dayObj(S.q2Day,{kind:'Q2',title:'Q2：'+q2.name,txt:partsTxt(q2),km:total(q2.parts),zones:[...new Set(q2.parts.map(x=>x[0]))],memo:q2.memo,parts:q2.parts});
     if(S.restDay!==S.q1Day&&S.restDay!==S.q2Day)days[S.restDay]=dayObj(S.restDay,{kind:'R',title:'休養',txt:'完全休養',km:0,zones:[],memo:'休養も練習の一部（ダニエルズ）'});
     fillE(days,km);
   }
@@ -126,7 +126,7 @@ function raceWeek(km){
   if(ri<7)days[ri]=dayObj(ri,{kind:'RACE',title:'レース本番',txt:'42.195km',km:42.195,countKm:false,zones:['M'],memo:'当日のペースは、直前のレース結果で決めたM'});
   for(let i=ri+1;i<7;i++)days[i]=dayObj(i,{kind:'R',title:'回復',txt:'休養',km:0,zones:[]});
   const qi=ri-4;let used=0;
-  if(qi>=0){const parts=[['E',3.2],['T',4.8],['E',3.2]];days[qi]=dayObj(qi,{kind:'Q2',title:'Q2：仕上げのT',txt:'E 3.2km＋（T 1.6km・休2分）×3＋E 3.2km',km:total(parts),zones:['T'],memo:'刺激だけ入れる。追い込まない'});used=total(parts)}
+  if(qi>=0){const parts=[['E',3.2],['T',4.8],['E',3.2]];days[qi]=dayObj(qi,{kind:'Q2',title:'Q2：仕上げのT',txt:'E 3.2km＋（T 1.6km・休2分）×3＋E 3.2km',km:total(parts),zones:['T'],memo:'刺激だけ入れる。追い込まない',parts});used=total(parts)}
   if(ri-1>=0)days[ri-1]=dayObj(ri-1,{kind:'E',title:'E（軽く）',txt:'E 20〜30分',km:r1(Math.min(5,km*.08)),zones:['E'],memo:'前日は軽く動かすだけ',fixedE:true});
   const free=days.filter(x=>x.kind==='E'&&!x.fixedE&&x.i<ri);
   const rest=Math.max(0,km-used-(ri-1>=0?days[ri-1].km:0));const per=free.length?rest/free.length:0;
@@ -153,7 +153,9 @@ function render(){
   $('weekLabel').innerHTML=(S.auto&&n!==null?(n>1?'レース'+n+'週前':n===1?'レース週':'レース後')+' <span class="phase">'+p.phase+'</span>':'この週')+'<small>'+md(mon)+'〜'+md(sun)+(weekOffset===0?'（今週）':'')+'</small>';
   // chips
   const ovr=S.auto&&(o.pct!=null||o.km!=null);
-  $('kmChips').innerHTML=[50,60,70,75,80,85,90,95,100,105,110].map(k=>'<button type="button" class="chip num" aria-pressed="'+(pct===k)+'" data-pct="'+k+'">'+k+'%</button>').join('')+(ovr?'<button type="button" class="chip link" id="akm-autoKm">自動に戻す</button>':'');
+  /* 自動で組むときは、その週の自動の%（おすすめ）に印を付ける。一覧にない%（回復期の40%など）は足す */
+  const chipList=[50,60,70,75,80,85,90,95,100,105,110];const rec=S.auto&&autoPct!=null?autoPct:null;if(rec!=null&&!chipList.includes(rec)){chipList.push(rec);chipList.sort((a,b)=>a-b)}
+  $('kmChips').innerHTML=chipList.map(k=>'<button type="button" class="chip num'+(k===rec?' rec':'')+'" aria-pressed="'+(pct===k)+'" data-pct="'+k+'">'+k+'%'+(k===rec?'<small>おすすめ</small>':'')+'</button>').join('')+(ovr?'<button type="button" class="chip link" id="akm-autoKm">自動に戻す</button>':'');
   $('peakKm').value=S.peak;$('pctInput').value=pct;$('kmOut').textContent=km;
   $('kmNote').textContent=S.auto&&p?((ovr?'自動なら'+autoPct+'%。いまは自分で変えています':'自動：ベースの'+autoPct+'%')+'（'+p.note+'）'):'ベース距離に対して、この週を何%にするか選んでください'+'。ダニエルズは、いちばん多い週の80〜100%で組むのを勧めています';
   const raceOrRec=p&&(p.race||p.recover);
@@ -209,6 +211,58 @@ function render(){
   {const b=baseV();const vs=[['初期6週',b],['中期6週',Math.round((b+1)*10)/10],['最終期6週',Math.round((b+2)*10)/10]];$('vdotNote').innerHTML='練習に使うVDOTとペース（/km）'+(S.auto?'。この週は'+TV.lb+'・'+TV.v:'')+'<table class="ptab"><thead><tr><th></th><th>VDOT</th><th>E</th><th>M</th><th>T</th></tr></thead><tbody>'+vs.map(x=>{const q=pz(x[1]);return '<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num">'+q.e+'</td><td class="num">'+q.m+'</td><td class="num">'+q.t+'</td></tr>'}).join('')+'</tbody></table>'}
   $('s_sunStart').value=S.sunStart?'1':'0';
   ['q1Day','q2Day','restDay'].forEach(k=>{$('s_'+k).innerHTML=DAYS.map((d,i)=>'<option value="'+i+'"'+(S[k]===i?' selected':'')+'>'+d+'曜日</option>').join('')});
+  renderPlan();
+}
+
+
+/* ---------- 全体のグラフ・今週のチェック・ペースと上限（表示だけ。計算は上の buildWeek をそのまま使う） ---------- */
+const PH={'準備期':'準備','基礎期':'基礎','強化期':'強化','ピーク期':'ピーク','テーパー':'テーパー','レース週':'レース','レース後':'回復'};
+function dayZones(x){if(x.kind==='RACE'||x.countKm===false||!(+x.km))return{};
+  let ps=null;if(!x.edited&&x.parts)ps=x.parts;else{ps=parseSeg(x.txt);if(!ps)ps=[[(x.zones&&x.zones[0])||'E',+x.km]]}
+  const o={};ps.forEach(q=>{o[q[0]]=(o[q[0]]||0)+q[1]});return o}
+function weekData(){const {n,p,km,pct}=weekSetup();const days=buildWeek();const z={E:0,M:0,T:0};let mMax=0,tMax=0;
+  days.forEach(x=>{const d=dayZones(x);['E','M','T'].forEach(k=>{z[k]+=d[k]||0});mMax=Math.max(mMax,d.M||0);tMax=Math.max(tMax,d.T||0)});
+  return {n,p,km,pct,days,z,mMax,tMax}}
+function renderPlan(){
+  const keep=weekOffset;
+  // 今週から見たレースまでの週数
+  weekOffset=0;const n0=S.auto?weeksToRace():null;
+  const box=$('plan');
+  if(!S.auto||n0==null||n0<1){box.hidden=true}else{
+    box.hidden=false;const ws=[];
+    for(let o=0;o<n0;o++){weekOffset=o;const w=weekData();w.o=o;ws.push(w)}
+    const cw=$('planChart').clientWidth||560,per=Math.max(16,Math.min(36,(cw-36)/ws.length)),gap=per>=30?8:3,bw=per-gap,narrow=per<32,x0=30,top=26,h=150,y0=top+h,maxKm=Math.max(...ws.map(w=>Math.max(w.km,w.z.E+w.z.M+w.z.T)),1),sc=h/maxKm;
+    const W=x0+ws.length*(bw+gap)+4;let g='';
+    const step=maxKm>120?50:maxKm>60?25:10;
+    for(let v=0;v<=maxKm;v+=step){const y=y0-v*sc;g+='<line x1="'+(x0-4)+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(x0-8)+'" y="'+(y+4)+'" text-anchor="end" class="ax">'+v+'</text>'}
+    let prev=null,ps=0;const segs=[];
+    ws.forEach((w,i)=>{const x=x0+i*(bw+gap);let y=y0;
+      g+='<g class="wk'+(w.o===keep?' sel':'')+'" data-wo="'+w.o+'"><rect class="hit" x="'+(x-gap/2)+'" y="0" width="'+(bw+gap)+'" height="'+(y0+40)+'"/>';
+      [['E','be'],['M','bm'],['T','bt']].forEach(([k,c])=>{const v=w.z[k];if(v>0){g+='<rect class="'+c+'" x="'+x+'" y="'+(y-v*sc)+'" width="'+bw+'" height="'+(v*sc)+'"/>';y-=v*sc}});
+      const ty=y0-w.km*sc;g+='<line class="tg" x1="'+(x-3)+'" x2="'+(x+bw+3)+'" y1="'+ty+'" y2="'+ty+'"/>';
+      if(!narrow||i===0||w.pct!==ws[i-1].pct)g+='<text x="'+(x+bw/2)+'" y="'+(Math.min(ty,y)-6)+'" text-anchor="middle" class="pc'+(w.n===8?' rec8':'')+'">'+w.pct+(narrow?'':'%')+'</text>';
+      g+='<text x="'+(x+bw/2)+'" y="'+(y0+14)+'" text-anchor="middle" class="ax">'+w.n+'</text></g>';
+      const lb=w.p?PH[w.p.phase]||w.p.phase:'';if(lb!==prev){if(prev!==null)segs.push([ps,i-1,prev]);prev=lb;ps=i}});
+    segs.push([ps,ws.length-1,prev]);
+    segs.forEach(([a,b,l])=>{const xa=x0+a*(bw+gap),xb=x0+b*(bw+gap)+bw;g+='<line class="sg" x1="'+xa+'" x2="'+xb+'" y1="'+(y0+24)+'" y2="'+(y0+24)+'"/><text x="'+((xa+xb)/2)+'" y="'+(y0+39)+'" text-anchor="middle" class="sl">'+(narrow&&l==='レース'?'本番':l)+'</text>'});
+    g+='<text x="'+(x0-8)+'" y="'+(y0+14)+'" text-anchor="end" class="ax">週前</text>'+(narrow?'<text x="'+(x0-8)+'" y="12" text-anchor="end" class="ax">%</text>':'');
+    $('planChart').innerHTML='<svg viewBox="0 0 '+W+' '+(y0+46)+'" width="'+W+'" style="display:block" class="'+(narrow?'nr':'')+'" role="img" aria-label="レースまでの週ごとの距離">'+g+'</svg>';
+    $('planChart').querySelectorAll('[data-wo]').forEach(el=>el.addEventListener('click',()=>{weekOffset=+el.dataset.wo;openEditor=null;render()}));
+  }
+  weekOffset=keep;
+  // 今週のチェック（いま開いている週）
+  const w=weekData(),q=Z(),km=w.km;const raceOrRec=w.p&&(w.p.race||w.p.recover);
+  const sum=r1(w.z.E+w.z.M+w.z.T),mCap=r1(km*S.mCap/100),tCap=r1(km*S.tCap/100),lo=r1(km*.25),hi=r1(km*.30);
+  const q1=w.days.find(x=>x.kind==='Q1');const lk=q1?+q1.km:0;
+  const bar=(label,txt,v,mx,over)=>'<div class="ck'+(over?' over':'')+'"><div class="ckh"><span>'+label+'</span><span class="num">'+txt+'</span></div><div class="ckb"><i style="width:'+Math.min(100,mx?v/mx*100:0)+'%"></i></div></div>';
+  let h=bar('合計 / 目標',f1(sum)+' / '+km+'km',sum,km,sum-km>=1);
+  if(!raceOrRec){
+    h+=bar('ロング走（Q1）',f1(lk)+'km＝'+(km?Math.round(lk/km*100):0)+'%（25〜30%）',lk,hi,lk>hi+0.05);
+    h+=bar('M（1回）',f1(w.mMax)+' / '+f1(mCap)+'km',w.mMax,mCap,w.mMax>mCap+0.05);
+    h+=bar('T（1回）',f1(w.tMax)+' / '+f1(tCap)+'km',w.tMax,tCap,w.tMax>tCap+0.05);
+  }
+  $('check').innerHTML=h+'<p class="note">上限はダニエルズの考え方：Mは1回で週間距離の'+S.mCap+'%、Tは1回で'+S.tCap+'%、ロング走は25〜30%（この週の目標'+km+'kmに対して）。超えたら赤で出ます。</p>';
+  $('limits').innerHTML=[['E','p-E',(q.eW?q.eW+'W・':'')+q.eP+'/km','残りの距離'],['M','p-M',(q.mW?q.mW+'W・':'')+q.mP+'/km','1回 '+f1(mCap)+'kmまで'],['T','p-T',(q.tW?q.tW+'W・':'')+q.tP+'/km','1回 '+f1(tCap)+'kmまで'],['L','p-R','ロング走',f1(lo)+'〜'+f1(hi)+'km']].map(r=>'<div class="lim"><span class="pill '+r[1]+'">'+r[0]+'</span><span class="num">'+r[2]+'</span><span class="note">'+r[3]+'</span></div>').join('');
 }
 
 /* ---------- events ---------- */
@@ -236,6 +290,7 @@ $('s_sunStart').addEventListener('change',e=>{const v=e.target.value==='1';if(v=
 ['q1Day','q2Day','restDay'].forEach(k=>$('s_'+k).addEventListener('change',e=>{S[k]=+e.target.value;S.weeks={};save();render();$('saveNote').textContent='保存しました'}));
 $('resetAll').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));DAYS=DAYS_SUN;save();openEditor=null;weekOffset=0;viewDay=todayIdx();render();$('saveNote').textContent='初期値に戻しました'});
 render();
+let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(renderPlan,150)});
 })();
 
 /* ---------- 広告（AdSense）・フッター ---------- */

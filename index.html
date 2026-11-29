@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://2q.akirunner.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<link rel="stylesheet" href="style.css?v=1.0.1">
 <meta name="google-adsense-account" content="ca-pub-2476309358811533">
 <!-- GA4：測定 ID が決まったらここに入れる -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2476309358811533" crossorigin="anonymous"></script>
@@ -46,6 +46,12 @@
 
 <section class="panel today a-today" id="akm-today" aria-live="polite"></section>
 
+<section class="panel a-plan" id="akm-plan" hidden>
+    <div class="row" style="justify-content:space-between"><div class="hh">レースまでの全体</div><span class="legend"><i class="lg be"></i>E <i class="lg bm"></i>M <i class="lg bt"></i>T <i class="lg tgl"></i>目標</span></div>
+    <div class="chartwrap" id="akm-planChart"></div>
+    <p class="note">棒をタップするとその週に移ります。上の数字はベースに対する%（準備期80%・基礎期85%・強化期90%・ピーク期100%、8週前だけ90%で回復の週。テーパーは細かい設定の%）。</p>
+  </section>
+
 <section class="panel a-km">
     <div class="hh">この週の週間距離</div>
     <div class="kmcalc">
@@ -71,6 +77,12 @@
     <div class="pacebar" id="akm-paceBar"></div>
     <div class="week" id="akm-week"></div>
     <div class="sum" id="akm-sum"></div>
+  </section>
+<section class="panel a-check">
+    <div class="hh">この週のチェック</div>
+    <div class="checks" id="akm-check"></div>
+    <div class="hh" style="margin-top:6px">ペースと上限</div>
+    <div class="limits" id="akm-limits"></div>
   </section>
 </div>
 <div class="col colR">
@@ -169,6 +181,6 @@
   </section>
 </footer>
 
-<script src="app.js?v=1.0.0"></script>
+<script src="app.js?v=1.0.1"></script>
 </body>
 </html>
