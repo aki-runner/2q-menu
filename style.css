@@ -234,3 +234,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
   #akm .sheet-in{border-radius:0}
 }
 @media (min-width:980px){#akm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#akm .st-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#akm .st-list li{display:grid;grid-template-columns:2.6em 1fr auto;gap:8px;align-items:center;font-size:.92em}
+#akm .st-list li .pill{text-align:center}
+#akm .st-list li b{font-weight:800}
+#akm .st-warn{font-size:.82em;margin:2px 0 0}
