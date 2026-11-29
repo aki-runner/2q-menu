@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2Q MENU｜フルマラソンの2Q練習メニューを作る</title>
+<meta name="description" content="レース日とベースの週間距離を入れるだけ。ダニエルズの2Q（ポイント練習が週2回）の考え方で、今日の練習とその週のメニューを出します。ペースはVDOTから、パワーはCPから。無料・登録不要。">
+<meta name="theme-color" content="#0E1622">
+<link rel="canonical" href="https://2q.akirunner.com/">
+<meta property="og:title" content="2Q MENU">
+<meta property="og:description" content="ダニエルズの2Qで、フルマラソンまでの週ごとの練習メニューを作る。">
+<meta property="og:url" content="https://2q.akirunner.com/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+<link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1.0.0">
+<meta name="google-adsense-account" content="ca-pub-2476309358811533">
+<!-- GA4：測定 ID が決まったらここに入れる -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2476309358811533" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand-block">
+    <div class="brand num">2Q<span> MENU</span></div>
+    <small>無料・登録不要</small>
+  </div>
+  <div class="head-right">
+    <div class="lang-slot" aria-hidden="true"></div>
+    <a class="header-maker" href="https://akirunner.com/" target="_blank" rel="noopener" aria-label="akirunner.com"><img src="assets/akirunner-wolf.png" alt="akirunner" width="5760" height="3240" fetchpriority="high"></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>フルマラソンの2Q練習メニュー</h1>
+  <p class="lead">レース日とベースの週間距離（ピーク週の距離）を入れると、ダニエルズの2Q（ポイント練習が週2回）の考え方で、今日の練習とその週のメニューを出します。日をタップすると書き換えられます。</p>
+  <p class="howto"><a href="https://akirunner.com/2026/11/02/daniels-2q-weekly-menu/" target="_blank" rel="noopener">使い方とメニューの決め方（akirunner.com の記事）<span aria-hidden="true"> ↗</span></a></p>
+
+<div id="akm">
+<div class="col colL">
+<section class="panel a-nav">
+    <div class="weeknav">
+      <button class="navbtn" type="button" id="akm-prevWeek" aria-label="前の週">‹</button>
+      <div class="wk" id="akm-weekLabel"></div>
+      <button class="navbtn" type="button" id="akm-nextWeek" aria-label="次の週">›</button>
+    </div>
+  </section>
+
+<section class="panel today a-today" id="akm-today" aria-live="polite"></section>
+
+<section class="panel a-km">
+    <div class="hh">この週の週間距離</div>
+    <div class="kmcalc">
+      <label>ベース距離（km）<input id="akm-peakKm" type="number" min="30" max="200" step="1" inputmode="numeric"></label>
+      <span class="op">×</span>
+      <label>この週（%）<input id="akm-pctInput" type="number" min="20" max="130" step="5" inputmode="numeric"></label>
+      <span class="op">→</span>
+      <div class="kmres"><span class="lbl">めやす</span><span class="big num" id="akm-kmOut"></span><span>km</span></div>
+    </div>
+    <div class="row" id="akm-kmChips"></div>
+    <p class="note" id="akm-kmNote"></p>
+    <div class="grid3">
+      <label>Q1の内容<select id="akm-q1Sel"></select></label>
+      <label>Q2の内容<select id="akm-q2Sel"></select></label>
+    </div>
+  </section>
+
+<section class="panel a-week">
+    <div class="row" style="justify-content:space-between">
+      <div class="hh">この週のメニュー</div>
+      <button class="btn ghost" id="akm-resetWeek" type="button">この週を元に戻す</button>
+    </div>
+    <div class="pacebar" id="akm-paceBar"></div>
+    <div class="week" id="akm-week"></div>
+    <div class="sum" id="akm-sum"></div>
+  </section>
+</div>
+<div class="col colR">
+<section class="panel a-race">
+    <div class="hh">レース</div>
+    <div class="grid3">
+      <label>レース日<input id="akm-raceDate" type="date"></label>
+      <label class="check" style="align-self:end"><input id="akm-autoMode" type="checkbox"> レース日から自動で組む</label>
+    </div>
+    <div class="racebar" id="akm-raceBar"></div>
+  </section>
+
+<section class="panel a-vdot">
+    <div class="grid3">
+      <label>VDOT（直近の10km以上のレースから）<input id="akm-s_vRace" type="number" step="0.1" inputmode="decimal"></label>
+    </div>
+    <details id="akm-vdotDetails">
+      <summary>詳しくはこちら（VDOTの計算・予想VDOT・パワー）</summary>
+      <div style="display:grid;gap:12px;margin-top:12px">
+        <div class="grid3">
+          <label>VDOTがわからないとき：レースの距離<select id="akm-c_dist"><option value="10000">10km</option><option value="15000">15km</option><option value="21097.5">ハーフ</option><option value="42195">フル</option></select></label>
+          <label>タイム（例 36:30、2:54:20）<input id="akm-c_time" type="text" inputmode="numeric"></label>
+          <div style="display:grid;gap:6px;align-content:end"><span class="note" id="akm-c_out">—</span><div class="row"><button class="btn ghost" type="button" id="akm-c_toSpeed">VDOTに入れる</button><button class="btn ghost" type="button" id="akm-c_toMara">予想に入れる</button></div></div>
+        </div>
+        <div class="grid3">
+          <label>本番の予想VDOT（控えめに）<input id="akm-s_vGoal" type="number" step="0.1" inputmode="decimal"></label>
+          <label>CP（W）※なければ空でOK<input id="akm-s_cp" type="number" inputmode="numeric"></label>
+        </div>
+        <div class="note" id="akm-vdotNote"></div>
+      </div>
+    </details>
+  </section>
+
+<section class="panel a-lib">
+    <div class="hh">メニュー一覧（この週の距離で）</div>
+    <p class="note">ダニエルズの上限（Mは週間距離の20%、Tは1回10%、ロング走は25〜30%）で距離を計算しています。「Q1にする」「Q2にする」でこの週のメニューに入ります。</p>
+    <div class="lib" id="akm-lib"></div>
+  </section>
+
+<section class="panel a-set">
+    <details id="akm-setDetails">
+      <summary>細かい設定（Mのパワー・上限・テーパー・曜日）</summary>
+      <div style="display:grid;gap:12px;margin-top:12px">
+        <div class="grid3">
+          <label>MはCPの何%<input id="akm-s_mPct" type="number" step="0.5" inputmode="decimal"></label>
+          <label>Mの上限（%）<input id="akm-s_mCap" type="number" inputmode="numeric"></label>
+          <label>Tの上限（%）<input id="akm-s_tCap" type="number" inputmode="numeric"></label>
+        </div>
+        <div class="grid3">
+          <label>テーパー：3週前（%）<input id="akm-s_tp3" type="number" inputmode="numeric"></label>
+          <label>テーパー：2週前（%）<input id="akm-s_tp2" type="number" inputmode="numeric"></label>
+          <label>レース週（%）<input id="akm-s_tp1" type="number" inputmode="numeric"></label>
+        </div>
+        <div class="grid3">
+          <label>週の始まり<select id="akm-s_sunStart"><option value="1">日曜日</option><option value="0">月曜日</option></select></label>
+          <label>Q1の曜日<select id="akm-s_q1Day"></select></label>
+          <label>Q2の曜日<select id="akm-s_q2Day"></select></label>
+          <label>休養日<select id="akm-s_restDay"></select></label>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="akm-resetAll" type="button">すべて初期値に戻す</button>
+          <span class="note" id="akm-saveNote"></span>
+        </div>
+      </div>
+    </details>
+    <p class="note">パワーはCPから（E 68〜76%、T 94〜97%）、ペースはVDOTから（ダニエルズの換算式）出しています。VDOTはダニエルズのやり方で、10km以上のレースから出します。最初の6週は「直近のレースのVDOT」と「本番の予想VDOT−2」の低いほう、中期6週は+1、最終期6週はさらに+1で、レースまでの週数に合わせて自動で切り替わります。初期値は僕（akirunner）の数字です（とくしまマラソン2027・ベース100km、CP 308W、直近のレースのVDOT 58、予想VDOT 61）。入れた数字はこの端末のブラウザに自動で保存されるので、次に開いたときもそのまま使えます。</p>
+  </section>
+</div>
+</div>
+
+  <div class="adslot" id="ad-bottom" hidden><div class="adlabel">広告</div><div class="adbox"></div></div>
+</main>
+
+<footer class="foot">
+  <section class="maker-credit" aria-label="akirunner">
+    <img class="maker-avatar" src="assets/akirunner-avatar.webp" alt="akirunner" width="512" height="512" loading="lazy">
+    <div>
+      <img class="maker-symbol" src="assets/akirunner-symbol.svg" alt="akirunner" width="1181" height="614" loading="lazy">
+      <h2>Created by akirunner</h2>
+      <p>2Q MENU の企画・制作</p>
+      <a class="maker-home" href="https://akirunner.com/" target="_blank" rel="noopener">akirunner.com <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <p class="source">ペース・VDOT：ジャック・ダニエルズ『ダニエルズのランニング・フォーミュラ』の考え方と換算式をもとに計算</p>
+  <span class="num">© <span id="year"></span> 2Q MENU</span>
+  <nav class="site-links" aria-label="site"><a href="privacy.html">プライバシー・広告について</a><a href="https://akirunner.com/contacts/" target="_blank" rel="noopener">お問い合わせ</a></nav>
+  <section class="footer-tools" aria-label="akirunner">
+    <p>akirunnerのほかのツール</p>
+    <div>
+      <a href="https://runpace.akirunner.com/" target="_blank" rel="noopener"><img src="assets/tool-runpace.png" alt="" width="36" height="36" loading="lazy"><b>RUNPACE <span aria-hidden="true">↗</span></b><span>ペース・タイムの計算</span></a>
+      <a href="https://race-ready.akirunner.com/" target="_blank" rel="noopener"><img src="assets/tool-race-ready.png" alt="" width="36" height="36" loading="lazy"><b>RACE READY <span aria-hidden="true">↗</span></b><span>大会の準備と当日の逆算</span></a>
+      <a href="https://paceband.akirunner.com/" target="_blank" rel="noopener"><img src="assets/tool-paceband.png" alt="" width="36" height="36" loading="lazy"><b>PACE BAND <span aria-hidden="true">↗</span></b><span>通過タイム入りのペースバンド</span></a>
+      <a href="https://course3d.akirunner.com/" target="_blank" rel="noopener"><img src="assets/tool-course3d.png" alt="" width="36" height="36" loading="lazy"><b>COURSE 3D <span aria-hidden="true">↗</span></b><span>走ったコースを地形ごと3Dプリントに</span></a>
+      <a href="https://hakikurabe.com/" target="_blank" rel="noopener"><img src="assets/tool-hakikurabe.svg" alt="" width="36" height="36" loading="lazy"><b>ハキクラベ <span aria-hidden="true">↗</span></b><span>似たランナーの評価でシューズを探す</span></a>
+    </div>
+  </section>
+</footer>
+
+<script src="app.js?v=1.0.0"></script>
+</body>
+</html>

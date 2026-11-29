@@ -1,0 +1,161 @@
+/* 2Q MENU — 色の値・ヘッダー・フッターは akirunner のツール共通（PACE BAND / RUNPACE / COURSE 3D と同じ）。アクセントだけ赤 */
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+  --bg:#f3f6fa;--surface:#fff;--field:#f2f6fb;--line:#dce5ef;--line2:#cbd6e3;--text:#14253c;--sub:#607188;--faint:#6b7a8c;
+  --acc:#D93A3A;--onacc:#FFFFFF;--chip:#e9eef4;
+  --header:#10233d;--header-text:#fff;--header-sub:#b9c9da;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141a;--surface:#18202a;--field:#0f141a;--line:#222c38;--line2:#2e3a48;--text:#ecf1f6;--sub:#c5ced8;--faint:#98a4b1;
+  --acc:#FF6262;--onacc:#1A0A0A;--chip:#222c38;color-scheme:dark;
+  --header:#0f141a;--header-text:#ecf1f6;--header-sub:#98a4b1;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+a{color:var(--sub)}a:hover{color:var(--text)}
+.num{font-family:Manrope,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+h1{margin:28px 0 6px;font-size:28px;line-height:1.3}
+.lead{margin:0 0 24px;color:var(--sub)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.adslot{margin-top:32px}
+.adlabel{font-size:11px;color:var(--faint);letter-spacing:.08em;margin-bottom:4px}
+.adbox{min-height:100px}
+.adslot.demo .adbox{border:1px dashed var(--line2);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:13px}
+/* ヘッダー・フッター：akirunner のツール共通（COURSE 3D / RUNPACE と同じ形） */
+.top{background:var(--header);color:var(--header-text);min-height:56px;padding:10px max(18px,calc((100vw - 1160px)/2 + 20px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+@media (prefers-color-scheme:dark){.top{border-bottom:1px solid var(--line)}}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.brand span{color:var(--acc)}
+.top small{color:var(--header-sub);font-size:12px}
+.head-right{display:flex;align-items:center;gap:12px}
+.top .seg{background:transparent;border-color:rgba(255,255,255,.22)}
+.top .seg button{color:var(--header-sub)}
+.top .seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+@media (prefers-color-scheme:dark){.top .seg{border-color:var(--line2)}}
+.header-maker{display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;border-radius:8px}
+.header-maker img{display:block;width:96px;height:auto}
+@media (prefers-color-scheme:dark){.header-maker img{height:40px;width:auto}}
+.foot{padding:30px 16px 40px;margin-top:40px;text-align:center;color:var(--sub);font-size:12px}
+.foot a{color:var(--acc)}
+.maker-credit{max-width:948px;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;gap:24px;padding:28px;border-radius:18px;background:#10233d;color:#fff;text-align:left}
+@media (prefers-color-scheme:dark){.maker-credit{background:var(--surface);border:1px solid var(--line)}}
+.maker-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #ffffff33;flex-shrink:0}
+.maker-symbol{width:150px;height:78px;object-fit:contain;display:block;margin-bottom:12px}
+.maker-credit h2{font-size:20px;margin:0 0 6px;color:#fff}
+@media (prefers-color-scheme:dark){.maker-credit h2{color:var(--text)}}
+.maker-credit p{font-size:13px;color:#c5d3e3;margin:0;line-height:1.6}
+@media (prefers-color-scheme:dark){.maker-credit p{color:var(--sub)}}
+.maker-home{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#ffdb55!important;font-size:13px;font-weight:700;text-decoration:none}
+@media (prefers-color-scheme:dark){.maker-home{color:var(--acc)!important}}
+.maker-home:hover{text-decoration:underline}
+.source{margin:0 0 8px}
+.site-links{margin-top:12px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+@media (max-width:700px){.maker-credit{flex-direction:column;text-align:center;padding:22px}.maker-symbol{margin:0 auto 10px}}
+/* akirunnerのほかのツール（RUNPACE の footer-tools と同じ形） */
+.footer-tools{margin:18px auto 0;padding-top:14px;border-top:1px solid var(--line);max-width:520px}
+.footer-tools p{margin:0 0 8px;font-size:12px;color:var(--sub)}
+.footer-tools div{display:flex;justify-content:center;gap:10px 24px;flex-wrap:wrap}
+.footer-tools a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;line-height:1.45;color:var(--acc)}
+.footer-tools a img{display:block;width:36px;height:36px;margin-bottom:4px}
+.footer-tools a b{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.footer-tools a span{color:var(--sub);white-space:nowrap}
+.footer-tools a b span{color:inherit}
+.lang-slot{display:none}
+.howto{margin:-12px 0 22px;font-size:14px}
+.howto a{color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:560px){h1{font-size:24px}.head-right{gap:8px}}
+
+/* ---------- ツール本体（記事のツールと同じ部品。色だけサイトの値に） ---------- */
+#akm{font-size:15px;line-height:1.6;display:grid;gap:16px}
+#akm .col{display:contents}
+#akm .a-nav{order:1}#akm .a-today{order:2}#akm .a-race{order:3}#akm .a-vdot{order:4}#akm .a-km{order:5}#akm .a-week{order:6}#akm .a-lib{order:7}#akm .a-set{order:8}
+@media (min-width:980px){
+  #akm{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:20px}
+  #akm .col{display:grid;gap:16px;align-content:start;min-width:0}
+}
+#akm *{box-sizing:border-box}
+#akm .hh{display:block;font-weight:800;font-size:1.05em;margin:0}
+#akm p{margin:0}
+#akm .num{font-family:Manrope,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+#akm .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;min-width:0}
+#akm .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#akm .chip{border:1px solid var(--line2);background:var(--field);color:var(--sub);border-radius:999px;padding:5px 12px;font:inherit;font-size:.9em;font-weight:700;cursor:pointer;margin:0}
+#akm .chip[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+#akm .chip.link{border-style:dashed;background:transparent}
+#akm label{font-size:13px;color:var(--sub);display:grid;gap:5px;margin:0}
+#akm select,#akm input{font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;min-width:0;width:100%;margin:0}
+#akm select:disabled{opacity:.6}
+#akm input[type=number],#akm input[type=date]{font-family:Manrope,-apple-system,sans-serif;font-weight:700}
+#akm .today{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--surface))}
+#akm .today-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#akm .navbtn{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:10px;width:40px;height:40px;font-size:1.2em;line-height:1;cursor:pointer;margin:0;padding:0}
+#akm .today-day{font-weight:700;color:var(--sub);font-size:.9em}
+#akm .today-title{font-weight:800;font-size:1.4em;line-height:1.35;margin:4px 0 0}
+#akm .today-km{font-family:Manrope,-apple-system,sans-serif;font-weight:800;font-size:2.4em;line-height:1;font-variant-numeric:tabular-nums}
+#akm .today-km small{font-size:.45em;color:var(--sub);margin-left:4px;font-weight:700}
+#akm .detail{font-size:1em;font-weight:700}
+#akm .targets{display:grid;gap:6px}
+#akm .tgt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:.95em}
+#akm .tgt .num{font-weight:700}
+/* 区分の札：色は足さず、赤の強さで分ける（E＝グレー、M＝赤の枠、T・本番＝赤の塗り、Q＝文字色の塗り、休＝薄い枠） */
+#akm .pill{display:inline-block;font-size:.72em;font-weight:800;border-radius:6px;padding:0 8px;border:1px solid transparent;white-space:nowrap;line-height:1.6;vertical-align:.1em}
+#akm .p-E{background:var(--chip);color:var(--sub)}
+#akm .p-M{background:transparent;border-color:var(--acc);color:var(--acc)}
+#akm .p-T,#akm .p-RACE{background:var(--acc);color:var(--onacc)}
+#akm .p-Q{background:var(--text);color:var(--surface)}
+#akm .p-R{background:transparent;border-color:var(--line2);color:var(--faint)}
+#akm .week{display:grid;gap:0}
+#akm .day{display:grid;grid-template-columns:2.6em 1fr auto;gap:10px;align-items:center;padding:10px 6px;border:0;border-top:1px solid var(--line);cursor:pointer;background:transparent;color:inherit;font:inherit;text-align:left;width:100%;margin:0;border-radius:0}
+#akm .day:first-child{border-top:0}
+#akm .day:hover{background:var(--field)}
+#akm .day.is-today{background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:10px}
+#akm .day .dn{font-weight:700}
+#akm .day .ttl{min-width:0}
+#akm .day .ttl b{display:block;font-weight:700}
+#akm .day .ttl .sub{display:block;font-size:.82em;color:var(--sub);overflow-wrap:anywhere}
+#akm .day .km{font-family:Manrope,-apple-system,sans-serif;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+#akm .edited{font-size:.7em;color:var(--acc);margin-left:6px;font-weight:700}
+#akm .editor{border:1px dashed var(--acc);border-radius:12px;padding:12px;display:grid;gap:10px;margin:4px 0 8px}
+#akm .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#akm .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){#akm .grid3,#akm .grid2{grid-template-columns:1fr}#akm .panel{padding:16px}}
+#akm .btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--acc);color:var(--onacc);margin:0}
+#akm .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2);font-weight:700}
+#akm .btn:disabled{opacity:.45;cursor:default}
+#akm .sum{display:flex;justify-content:space-between;gap:8px;font-size:.86em;color:var(--sub);flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+#akm .sum b{color:var(--text)}
+#akm .warn{color:var(--acc);font-weight:700}
+#akm .lib{display:grid;gap:10px}
+#akm .opt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+#akm .opt .h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+#akm .opt .h .num{font-weight:800}
+#akm .opt p{font-size:.9em;overflow-wrap:anywhere}
+#akm .opt .meta{font-size:.8em;color:var(--sub)}
+#akm details summary{cursor:pointer;font-weight:800;font-size:1.05em;color:var(--text)}
+#akm .note{font-size:.8em;color:var(--sub);margin:0}
+#akm .racebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+#akm .racebar .big{font-family:Manrope,-apple-system,sans-serif;font-weight:800;font-size:1.8em;color:var(--acc);font-variant-numeric:tabular-nums}
+#akm .phase{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:0 10px;font-size:.8em;font-weight:700}
+#akm .weeknav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center}
+#akm .weeknav .wk{font-weight:800}
+#akm .weeknav .wk small{display:block;color:var(--sub);font-weight:500;font-size:.8em}
+#akm .check{display:flex;gap:8px;align-items:center;font-size:.9em;color:var(--text)}
+#akm .check input{width:18px;height:18px;accent-color:var(--acc)}
+#akm .kmcalc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+#akm .kmcalc label{flex:1 1 110px;max-width:170px}
+#akm .kmcalc .op{font-size:1.3em;color:var(--sub);padding-bottom:8px}
+#akm .kmres{display:flex;align-items:baseline;gap:6px;padding-bottom:4px}
+#akm .kmres .lbl{font-size:.85em;color:var(--sub)}
+#akm .kmres .big{font-family:Manrope,-apple-system,sans-serif;font-size:2.1em;font-weight:800;color:var(--acc);line-height:1}
+#akm .pacebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.9em}
+#akm .ptab{border-collapse:collapse;margin:6px 0 0;font-size:.85em;width:100%;max-width:420px}
+#akm .ptab th,#akm .ptab td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+#akm .ptab th{color:var(--sub);font-weight:700}
+#akm #akm-vdotDetails summary{font-weight:500;font-size:.88em;color:var(--sub);text-decoration:underline}
+#akm .a-km .grid3,#akm .a-race .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){#akm .a-km .grid3{grid-template-columns:1fr}}
