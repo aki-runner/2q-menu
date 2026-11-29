@@ -296,7 +296,7 @@ let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(r
 /* ---------- 広告（AdSense）・フッター ---------- */
 (function(){
 // slotBottom に広告ユニットの番号を入れると出る。空なら出ない。?ads=demo で枠の位置だけ見られる
-const ADSENSE={client:'ca-pub-2476309358811533',slotBottom:''};
+const ADSENSE={client:'ca-pub-2476309358811533',slotBottom:'5731407935'};
 const el=document.getElementById('ad-bottom');
 if(new URLSearchParams(location.search).get('ads')==='demo'){el.hidden=false;el.classList.add('demo');el.querySelector('.adbox').textContent='Ad';}
 else if(ADSENSE.client&&ADSENSE.slotBottom){

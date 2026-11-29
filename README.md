@@ -41,7 +41,7 @@ grep -rl "?v=1.0.2" index.html privacy.html | xargs sed -i "" "s/?v=1.0.2/?v=1.0
 
 ## 広告・アクセス解析
 
-- AdSense：`ca-pub-2476309358811533`。読み込みタグは index.html / privacy.html の `<head>`。広告ユニットの番号は app.js の `ADSENSE.slotBottom`（空なら出ない）
+- AdSense：`ca-pub-2476309358811533`。読み込みタグは index.html / privacy.html の `<head>`。広告ユニット「2Q MENU ページ下部」5731407935 を app.js の `ADSENSE.slotBottom` に設定（空なら出ない）
 - GA4：プロパティ「2Q MENU」（GA アカウント akirunner.com）、測定 ID `G-DR5P3FKQ7E`。タグは index.html / privacy.html の `<head>`
 
 ## まだのこと
