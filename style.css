@@ -240,7 +240,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 #akm .st-list li b{font-weight:800}
 #akm .st-warn{font-size:.82em;margin:2px 0 0}
 /* 1.2.0 今日・今週・見通し */
-#akm .a-top{order:0}#akm .a-today{order:1}#akm .a-week{order:2}#akm .a-outlook{order:3}#akm .a-plan{order:4}#akm .a-check{order:5}#akm .a-change{order:6}
+#akm .a-top{order:0}#akm .a-week{order:1}#akm .a-today{order:2}#akm .a-outlook{order:3}#akm .a-plan{order:4}#akm .a-check{order:5}#akm .a-change{order:6}
 #akm .topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 #akm .topbar .st-race{font-weight:700}
 #akm .topbar .st-tags{flex:1}
@@ -283,3 +283,49 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
   .lead{font-size:13px;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .howto{margin:0 0 12px;font-size:13px}
 }
+/* 1.3.0 カードを詰める */
+#akm .panel{padding:14px 16px;gap:10px}
+#akm .navbtn{width:34px;height:34px;font-size:1.05em;border-radius:9px}
+/* 今日 */
+#akm .today{gap:6px;padding:12px 14px}
+#akm .today .today-top{display:flex;align-items:center;gap:6px}
+#akm .today .today-day{flex:1;text-align:left;font-size:.85em;color:var(--sub);font-weight:700}
+#akm .today .today-day b{color:var(--acc);font-weight:800;margin-right:2px}
+#akm .today .navbtn,#akm .today .dchk{width:30px;height:30px}
+#akm .today .dchk{font-size:14px}
+#akm .t-main{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+#akm .today .today-title{font-size:1.08em;margin:0;line-height:1.3}
+#akm .today .today-km{font-size:1.6em}
+#akm .today .today-km small{font-size:.5em}
+#akm .today .detail{font-size:.85em;font-weight:700;color:var(--sub)}
+#akm .today .targets{gap:4px}
+#akm .today .tgt{gap:8px;font-size:.9em}
+#akm .t-foot{display:grid;gap:2px}
+#akm .t-foot:empty{display:none}
+#akm .t-foot .note{margin:0;font-size:.8em;line-height:1.5}
+#akm .t-foot .tmr{color:var(--text);opacity:.8}
+/* 今週 */
+#akm .a-week .weeknav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin:0}
+#akm .a-week .wk{text-align:center;font-weight:800;font-size:.95em;line-height:1.3}
+#akm .a-week .wk small{display:block;font-weight:600;font-size:.8em;color:var(--sub)}
+#akm .a-week .wk .phase{font-size:.72em;padding:0 8px;margin-left:4px}
+#akm .wkprog .wp-h{font-size:.8em}
+#akm .wkprog .ckb{height:4px;margin-top:3px}
+#akm .sc{padding:5px 0 4px;border-radius:9px}
+#akm .st-list{gap:4px}
+#akm .st-list li{font-size:.86em;grid-template-columns:2.4em 1fr auto}
+/* 見通し */
+#akm .a-outlook .ol{font-size:.86em;gap:4px}
+#akm .tiles{gap:6px}
+#akm .tile{padding:8px 10px;border-radius:10px}
+#akm .tile b{font-size:1.1em}
+#akm .tile span,#akm .tile small{font-size:.74em}
+/* チェック */
+#akm .checks{gap:7px}
+#akm .ckh{font-size:12px}
+#akm .ckb{height:4px;margin-top:3px}
+#akm .limits{gap:5px}
+#akm .lim{font-size:.86em}
+#akm .a-outlook>.note,#akm .a-plan>.note,#akm .a-check .checks>.note{font-size:.76em;line-height:1.5;margin:0}
+#akm .a-outlook .hh,#akm .a-plan .hh,#akm .a-check .hh{font-size:.95em}
+#akm .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

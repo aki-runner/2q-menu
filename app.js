@@ -165,10 +165,15 @@ function render(){
   if(raceOrRec){$('q1Sel').innerHTML='<option>'+(p.race?'レース週は自動':'回復期は自動')+'</option>';$('q2Sel').innerHTML=$('q1Sel').innerHTML}
   // today card
   const t=days[viewDay];const dd=new Date(mon.getTime()+viewDay*DAY);const isToday=weekOffset===0&&viewDay===todayIdx();
-  $('today').innerHTML='<div class="today-top"><button class="navbtn" type="button" id="akm-prevDay" aria-label="前の日">‹</button><div class="today-day">'+(isToday?'今日・':'')+md(dd)+'（'+t.d+'）</div><button class="navbtn" type="button" id="akm-nextDay" aria-label="次の日">›</button></div>'
-   +'<div>'+pillFor(t)+(t.edited?'<span class="edited">変更あり</span>':'')+'<p class="today-title">'+t.title+'</p></div>'
-   +'<div class="today-km">'+(t.km?f1(t.km):'0')+'<small>km</small></div><div class="detail">'+t.txt+'</div>'
-   +(t.zones&&t.zones.length?'<div class="targets">'+t.zones.map(zoneLine).join('')+'</div>':'')+(t.memo?'<p class="note">'+t.memo+'</p>':'');
+  /* 今日のカード（1.3.0 コンパクト版：表示だけ。中身は buildWeek のまま） */
+  const simple=t.kind==='R'||t.kind==='RACE'||t.txt==='E '+f1(t.km)+'km';
+  const zq=Z(),zMini=z=>z==='E'?['E',(zq.eW?zq.eW+'W・':'')+zq.eP]:z==='M'?['M',(zq.mW?zq.mW+'W・':'')+zq.mP]:z==='T'?['T',(zq.tW?zq.tW+'W・':'')+zq.tP]:null;
+  const zs=(t.zones||[]).map(zMini).filter(Boolean);
+  $('today').innerHTML='<div class="today-top"><div class="today-day">'+(isToday?'<b>今日</b> ':'')+md(dd)+'（'+t.d+'）'+(t.edited?'<span class="edited">変更あり</span>':'')+'</div><button class="navbtn" type="button" id="akm-prevDay" aria-label="前の日">‹</button><button class="navbtn" type="button" id="akm-nextDay" aria-label="次の日">›</button></div>'
+   +'<div class="t-main">'+pillFor(t)+'<p class="today-title">'+String(t.title).replace(/^Q[12]：/,'')+'</p><div class="today-km">'+(t.kind==='RACE'?'42.195':(t.km?f1(t.km):'0'))+'<small>km</small></div></div>'
+   +(simple?'':'<div class="detail">'+t.txt+'</div>')
+   +(zs.length?'<div class="targets">'+zs.map(z=>'<div class="tgt"><span class="pill p-'+z[0]+'">'+z[0]+'</span><span class="num">'+z[1]+'/km</span></div>').join('')+'</div>':'')
+   +'<div class="t-foot">'+(t.memo?'<p class="note">'+t.memo+'</p>':'')+'</div>';
   $('prevDay').onclick=()=>{if(viewDay===0){weekOffset--;viewDay=6}else viewDay--;openEditor=null;render()};
   $('nextDay').onclick=()=>{if(viewDay===6){weekOffset++;viewDay=0}else viewDay++;openEditor=null;render()};
   // week list
@@ -296,7 +301,7 @@ function renderStatus(){
   const tc=$('today');const ck=document.createElement('button');ck.type='button';ck.className='dchk'+(dn?' on':'');ck.setAttribute('aria-pressed',dn);ck.setAttribute('aria-label',dn?'チェックを外す':'走ったらチェック');ck.textContent='✓';
   ck.onclick=()=>{if(S.done[vk])delete S.done[vk];else S.done[vk]={km:(t.countKm===false||t.kind==='R')?0:+t.km||0,k:t.kind};save();render()};
   const top=tc.querySelector('.today-top');if(top)top.insertBefore(ck,top.lastElementChild);
-  const nd=viewDay<6?days[viewDay+1]:null;if(nd){const p2=document.createElement('p');p2.className='note';p2.textContent='明日：'+nd.title.replace(/^Q[12]：/,'')+(+nd.km?' '+f1(nd.km)+'km':'');tc.appendChild(p2)}
+  const nd=viewDay<6?days[viewDay+1]:null;if(nd){const p2=document.createElement('p');p2.className='note tmr';p2.textContent='明日：'+nd.title.replace(/^Q[12]：/,'')+(+nd.km?' '+f1(nd.km)+'km':'');(tc.querySelector('.t-foot')||tc).appendChild(p2)}
   // 今週：進み具合・7マス・箇条書き
   let dkm=0;days.forEach((x,i)=>{const o=S.done[iso(new Date(mon.getTime()+i*DAY))];if(o)dkm+=o.km});
   $('wkProg').innerHTML='<div class="wp-h"><span>チェック済み</span><span class="num"><b>'+f1(dkm)+'</b> / '+km+'km</span></div><div class="ckb"><i style="width:'+Math.min(100,km?dkm/km*100:0)+'%"></i></div>';
@@ -319,7 +324,7 @@ function renderStatus(){
   const dv=Object.values(S.done);if(dv.length){const tk=dv.reduce((a,x)=>a+(+x.km||0),0),tq=dv.filter(x=>x.k==='Q1'||x.k==='Q2').length;o.push(['ここまで',dv.length+'日・'+f1(tk)+'km・Q '+tq+'回'])}
   const tN=S.vRace?fmtT(timeFor(42195,S.vRace)):'',tG=S.vGoal?fmtT(timeFor(42195,S.vGoal)):'';
   let h='<div class="hh">見通し</div><ul class="ol">'+o.map(r=>'<li><span>'+r[0]+'</span><span>'+r[1]+'</span></li>').join('')+'</ul>';
-  h+='<div class="tiles"><div class="tile"><span>今の実力（VDOT '+S.vRace+'）</span><b class="num">'+tN+'</b></div><div class="tile"><span>本番の目標（予想VDOT '+S.vGoal+'）</span><b class="num">'+tG+'</b></div>';
+  h+='<div class="tiles"><div class="tile"><span>今の実力・VDOT '+S.vRace+'</span><b class="num">'+tN+'</b></div><div class="tile"><span>本番の目標・VDOT '+S.vGoal+'</span><b class="num">'+tG+'</b></div>';
   if(WP){const inLoss=weekOffset>=0&&weekOffset<WP.loss.length&&WP.loss[weekOffset];let w='';
     if(WP.need<=0)w='目標に届いています。体重キープ';else if(!WP.L)w='減量する時期は過ぎています。体重キープ';
     else{const end=new Date(base.getTime()+((WP.last+1)*7-1)*DAY);w=(inLoss?'−'+WP.rate.toFixed(2)+'kg/週・':'この週は体重キープ・')+md(end)+'までに目標'}
