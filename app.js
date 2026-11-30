@@ -28,7 +28,9 @@ let TV={v:58,lb:'初期'};
 const paceAt=fr=>paceTxt(1000/vFor(TV.v*fr)*60);
 const mPace=()=>paceTxt(timeFor(42195,TV.v)/42.195);
 const pz=v=>{const at=fr=>paceTxt(1000/vFor(v*fr)*60);return{e:at(.74)+'〜'+at(.59),m:paceTxt(timeFor(42195,v)/42.195),t:at(.88)}};
-const parseT=s=>{s=String(s||'').trim().replace(/[：]/g,':');if(!s)return null;const p=s.split(':').map(Number);if(p.some(isNaN))return null;return p.reduce((a,b)=>a*60+b,0)};
+const parseT=s=>{s=String(s||'').trim().replace(/[：.．]/g,':');if(!s)return null;if(/^\d{3,6}$/.test(s)){const d=s.padStart(6,'0');s=d.slice(0,2)+':'+d.slice(2,4)+':'+d.slice(4)}const p=s.split(':').map(Number);if(p.some(isNaN))return null;return p.reduce((a,b)=>a*60+b,0)};
+/* 1.3.2 数字だけの入力（25154 → 2:51:54）を見やすい形で返す */
+const showT=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const Z=()=>(!S.cp?{eW:'',mW:'',tW:'',eP:paceAt(.74)+'〜'+paceAt(.59),mP:mPace(),tP:paceAt(.88)}:{eW:Math.round(S.cp*.68)+'〜'+Math.round(S.cp*.76),eP:paceAt(.74)+'〜'+paceAt(.59),mW:Math.round(S.cp*S.mPct/100),mP:mPace(),tW:Math.round(S.cp*.94)+'〜'+Math.round(S.cp*.97),tP:paceAt(.88)});
 const WS=()=>S.sunStart?0:1;
 const idxOf=d=>(d.getDay()-WS()+7)%7;
@@ -352,7 +354,7 @@ $('raceDate').addEventListener('change',e=>{S.raceDate=e.target.value;save();ren
 $('peakKm').addEventListener('change',e=>{const v=parseInt(e.target.value,10);if(v>=30&&v<=200){S.peak=v;save();render()}});
 $('autoMode').addEventListener('change',e=>{S.auto=e.target.checked;save();render()});
 ['cp','mPct','vRace','vGoal','tp3','tp2','tp1','mCap','tCap'].forEach(k=>$('s_'+k).addEventListener('change',e=>{const v=k==='cp'?(parseFloat(e.target.value)||0):parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;save();render();$('saveNote').textContent='保存しました'}}));
-let calcV=null;const calc=()=>{const sec=parseT($('c_time').value);const d=+$('c_dist').value;if(!sec){calcV=null;$('c_out').textContent='—';return}calcV=Math.round(vdotOf(d,sec)*10)/10;$('c_out').textContent='VDOT '+calcV+'（フル換算 '+(()=>{const t=Math.round(timeFor(42195,calcV));return Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')})()+'）'};
+let calcV=null;const calc=()=>{const sec=parseT($('c_time').value);const d=+$('c_dist').value;if(!sec){calcV=null;$('c_out').textContent='—';return}calcV=Math.round(vdotOf(d,sec)*10)/10;$('c_out').textContent=showT(sec)+' → VDOT '+calcV+'（フル換算 '+(()=>{const t=Math.round(timeFor(42195,calcV));return Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')})()+'）'};
 $('c_time').addEventListener('input',calc);$('c_dist').addEventListener('change',calc);
 $('c_toSpeed').addEventListener('click',()=>{if(calcV){S.vRace=calcV;save();render();$('saveNote').textContent='直近のレースのVDOTを更新しました'}});
 $('c_toMara').addEventListener('click',()=>{if(calcV){S.vGoal=calcV;save();render();$('saveNote').textContent='予想VDOTを更新しました'}});
@@ -368,8 +370,8 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
 const firstRun=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
 const fd=$('first');let fV=null;
-const fCalc=()=>{const sec=parseT($('f_time').value),d=+$('f_dist').value;fV=sec?Math.round(vdotOf(d,sec)*10)/10:null;$('f_out').textContent=fV?'VDOT '+fV+'（フル換算 '+fmtT(timeFor(42195,fV))+'）':'タイムからVDOTを出します'};
-$('f_time').addEventListener('input',fCalc);$('f_dist').addEventListener('change',fCalc);
+const fCalc=()=>{const sec=parseT($('f_time').value),d=+$('f_dist').value;fV=sec?Math.round(vdotOf(d,sec)*10)/10:null;$('f_out').textContent=fV?showT(sec)+' → VDOT '+fV+'（フル換算 '+fmtT(timeFor(42195,fV))+'）':'タイムからVDOTを出します'};
+$('f_time').addEventListener('input',fCalc);['f_time','c_time'].forEach(k=>$(k).addEventListener('blur',e=>{const t=parseT(e.target.value);if(t)e.target.value=showT(t)}));$('f_dist').addEventListener('change',fCalc);
 $('f_go').addEventListener('click',()=>{const rd=$('f_race').value,pk=parseInt($('f_peak').value,10),cp=parseFloat($('f_cp').value)||0;
   if(!parseISO(rd)||!fV||!(pk>=30&&pk<=200)){$('f_err').textContent='レース日・タイム・距離（30〜200km）を入れてください';return}
   S=JSON.parse(JSON.stringify(DEF));S.raceDate=rd;S.vRace=fV;S.vGoal=fV;S.peak=pk;S.cp=cp;S.done={};DAYS=DAYS_SUN;weekOffset=0;viewDay=todayIdx();save();fd.close();render()});

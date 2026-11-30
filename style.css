@@ -329,3 +329,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 #akm .a-outlook>.note,#akm .a-plan>.note,#akm .a-check .checks>.note{font-size:.76em;line-height:1.5;margin:0}
 #akm .a-outlook .hh,#akm .a-plan .hh,#akm .a-check .hh{font-size:.95em}
 #akm .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 1.3.1 iPhone の日付入力が枠からはみ出すのを直す */
+#akm input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;max-width:100%;min-height:44px;text-align:left}
+#akm input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+#akm input[type=date]::-webkit-calendar-picker-indicator{margin:0}
