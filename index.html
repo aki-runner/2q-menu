@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://2q.akirunner.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1.3.2">
+<link rel="stylesheet" href="style.css?v=1.3.3">
 <meta name="google-adsense-account" content="ca-pub-2476309358811533">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DR5P3FKQ7E"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DR5P3FKQ7E');gtag('config','G-5G31K75RD3');</script>
@@ -128,7 +128,7 @@
       <div style="display:grid;gap:12px;margin-top:12px">
         <div class="grid3">
           <label>VDOTがわからないとき：レースの距離<select id="akm-c_dist"><option value="10000">10km</option><option value="15000">15km</option><option value="21097.5">ハーフ</option><option value="42195">フル</option></select></label>
-          <label>タイム（数字だけでOK：25420 → 2:54:20）<input id="akm-c_time" type="text" inputmode="numeric" placeholder="例 3630（36:30）"></label>
+          <div class="tsel-wrap"><span class="tsel-lbl">タイム</span><input id="akm-c_time" type="hidden"><div class="tsel" data-for="c_time"><label><select data-u="h" aria-label="時間"></select><span>時間</span></label><label><select data-u="m" aria-label="分"></select><span>分</span></label><label><select data-u="s" aria-label="秒"></select><span>秒</span></label></div></div>
           <div style="display:grid;gap:6px;align-content:end"><span class="note" id="akm-c_out">—</span><div class="row"><button class="btn ghost" type="button" id="akm-c_toSpeed">VDOTに入れる</button><button class="btn ghost" type="button" id="akm-c_toMara">予想に入れる</button></div></div>
         </div>
         <div class="grid3">
@@ -185,7 +185,7 @@
       <label>レース日<input id="akm-f_race" type="date"></label>
       <div class="grid2">
         <label>直近のレース（10km以上）<select id="akm-f_dist"><option value="10000">10km</option><option value="15000">15km</option><option value="21097.5">ハーフ</option><option value="42195">フル</option></select></label>
-        <label>タイム（数字だけでOK：25154 → 2:51:54）<input id="akm-f_time" type="text" inputmode="numeric" placeholder="例 13200（1:32:00）"></label>
+        <div class="tsel-wrap"><span class="tsel-lbl">タイム</span><input id="akm-f_time" type="hidden"><div class="tsel" data-for="f_time"><label><select data-u="h" aria-label="時間"></select><span>時間</span></label><label><select data-u="m" aria-label="分"></select><span>分</span></label><label><select data-u="s" aria-label="秒"></select><span>秒</span></label></div></div>
       </div>
       <span class="note" id="akm-f_out">タイムからVDOTを出します</span>
       <label>いちばん多い週の距離（km）<input id="akm-f_peak" type="number" min="30" max="200" step="1" inputmode="numeric" placeholder="例 70"></label>
@@ -226,6 +226,6 @@
   </section>
 </footer>
 
-<script src="app.js?v=1.3.2"></script>
+<script src="app.js?v=1.3.3"></script>
 </body>
 </html>

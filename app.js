@@ -371,7 +371,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 const firstRun=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
 const fd=$('first');let fV=null;
 const fCalc=()=>{const sec=parseT($('f_time').value),d=+$('f_dist').value;fV=sec?Math.round(vdotOf(d,sec)*10)/10:null;$('f_out').textContent=fV?showT(sec)+' → VDOT '+fV+'（フル換算 '+fmtT(timeFor(42195,fV))+'）':'タイムからVDOTを出します'};
-$('f_time').addEventListener('input',fCalc);['f_time','c_time'].forEach(k=>$(k).addEventListener('blur',e=>{const t=parseT(e.target.value);if(t)e.target.value=showT(t)}));$('f_dist').addEventListener('change',fCalc);
+$('f_time').addEventListener('input',fCalc);$('f_dist').addEventListener('change',fCalc);
 $('f_go').addEventListener('click',()=>{const rd=$('f_race').value,pk=parseInt($('f_peak').value,10),cp=parseFloat($('f_cp').value)||0;
   if(!parseISO(rd)||!fV||!(pk>=30&&pk<=200)){$('f_err').textContent='レース日・タイム・距離（30〜200km）を入れてください';return}
   S=JSON.parse(JSON.stringify(DEF));S.raceDate=rd;S.vRace=fV;S.vGoal=fV;S.peak=pk;S.cp=cp;S.done={};DAYS=DAYS_SUN;weekOffset=0;viewDay=todayIdx();save();fd.close();render()});
@@ -379,6 +379,14 @@ $('f_skip').addEventListener('click',()=>{save();fd.close()});
 if(firstRun){try{fd.showModal()}catch(e){fd.setAttribute('open','')}}
 render();
 let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(renderPlan,150)});
+/* 1.3.3 タイムは 時間・分・秒 のセレクトで選ぶ（iPhone ではホイールになる）。選んだ値を隠しの入力欄に入れて、これまでの計算に渡す */
+(()=>{const opt=(n,w)=>'<option value="">–</option>'+Array.from({length:n},(_,i)=>'<option value="'+i+'">'+(w?String(i).padStart(2,'0'):i)+'</option>').join('');
+ document.querySelectorAll('#akm .tsel').forEach(box=>{const hid=$(box.dataset.for),sel=u=>box.querySelector('[data-u="'+u+'"]');
+  sel('h').innerHTML=opt(8,false);sel('m').innerHTML=opt(60,true);sel('s').innerHTML=opt(60,true);
+  const put=()=>{const v=['h','m','s'].map(u=>sel(u).value);if(v.every(x=>x==='')){hid.value='';}else{const [a,b,c]=v.map(x=>+x||0);hid.value=a+':'+String(b).padStart(2,'0')+':'+String(c).padStart(2,'0')}hid.dispatchEvent(new Event('input'))};
+  box.addEventListener('change',put);
+  const fill=()=>{const t=parseT(hid.value);if(!t)return;sel('h').value=String(Math.floor(t/3600));sel('m').value=String(Math.floor(t%3600/60));sel('s').value=String(t%60)};fill();
+ });})();
 })();
 
 /* ---------- 広告（AdSense）・フッター ---------- */
@@ -394,3 +402,4 @@ else if(ADSENSE.client&&ADSENSE.slotBottom){
 }
 document.getElementById('year').textContent=new Date().getFullYear();
 })();
+
