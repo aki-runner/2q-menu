@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://2q.akirunner.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1.3.3">
+<link rel="stylesheet" href="style.css?v=2.0.0">
 <meta name="google-adsense-account" content="ca-pub-2476309358811533">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DR5P3FKQ7E"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.hostname==='2q.akirunner.com'){gtag('js',new Date());gtag('config','G-DR5P3FKQ7E');gtag('config','G-5G31K75RD3');}</script>
@@ -30,90 +30,40 @@
   </div>
 </header>
 
-<main class="wrap">
-  <h1>フルマラソンの2Q練習メニュー</h1>
-  <p class="lead">レース日とベースの週間距離（ピーク週の距離）を入れると、ダニエルズの2Q（ポイント練習が週2回）の考え方で、今日の練習とその週のメニューを出します。日をタップすると書き換えられます。</p>
-  <p class="howto"><a href="https://akirunner.com/2026/11/02/daniels-2q-weekly-menu/" target="_blank" rel="noopener">使い方とメニューの決め方（akirunner.com の記事）<span aria-hidden="true"> ↗</span></a></p>
+<main class="wrap v-main">
+  <h1 class="vh">2Q MENU｜フルマラソンの2Q練習メニュー</h1>
 
 <div id="akm">
-<div class="col colL">
-<section class="topbar a-top" id="akm-status">
-    <div class="st-race" id="akm-stRace"></div>
-    <div class="st-tags" id="akm-stTags"></div>
-    <button class="btn ghost st-set" type="button" id="akm-openSet" aria-haspopup="dialog">設定</button>
-  </section>
+<!-- 練習タブ -->
+<section class="v-tab" id="akm-tabPractice" data-tab="practice">
+  <div class="v-race" id="akm-vRace"></div>
+  <div class="v-today" id="akm-vToday" aria-live="polite"></div>
+  <button class="v-back" type="button" id="akm-vBack" hidden></button>
+  <div class="v-sec">
+    <div class="v-wnav"><button class="v-ib" type="button" id="akm-prevWeek" aria-label="前の週">‹</button><div class="v-wlabel" id="akm-vWeekLabel"></div><button class="v-ib" type="button" id="akm-nextWeek" aria-label="次の週">›</button></div>
+    <div class="v-wsum" id="akm-vWeekSum"></div>
+    <div class="v-strip" id="akm-vStrip"></div>
+    <p class="v-legend">E イージー ／ M マラソンペース ／ T 閾値 ・ 赤の枠が今日</p>
+  </div>
+  <div class="v-sec">
+    <h2 class="v-h2">今週のポイント練習</h2>
+    <div id="akm-vQs"></div>
+    <button class="v-btn" type="button" id="akm-openEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>今週のメニューを変える</button>
+  </div>
+</section>
 
-<section class="panel a-week">
-    <div class="weeknav">
-      <button class="navbtn" type="button" id="akm-prevWeek" aria-label="前の週">‹</button>
-      <div class="wk" id="akm-weekLabel"></div>
-      <button class="navbtn" type="button" id="akm-nextWeek" aria-label="次の週">›</button>
-    </div>
-    <div class="wkprog" id="akm-wkProg"></div>
-    <div class="strip" id="akm-strip"></div>
-    <div id="akm-stNote"></div>
-  </section>
+<!-- 全体計画タブ -->
+<section class="v-tab" id="akm-tabPlan" data-tab="plan" hidden>
+  <div id="akm-vPlan"></div>
+</section>
 
-<section class="panel today a-today" id="akm-today" aria-live="polite"></section>
-
-<section class="panel a-outlook" id="akm-outlook"></section>
-</div>
-<div class="col colR">
-<section class="panel a-plan" id="akm-plan" hidden>
-    <div class="row" style="justify-content:space-between"><div class="hh">レースまでの全体</div><span class="legend"><i class="lg be"></i>E <i class="lg bm"></i>M <i class="lg bt"></i>T <i class="lg tgl"></i>目標</span></div>
-    <div class="chartwrap" id="akm-planChart"></div>
-    <p class="note">棒をタップするとその週に移ります。上の数字はベースに対する%（準備期80%・基礎期85%・強化期90%・ピーク期100%、8週前だけ90%で回復の週。テーパーは細かい設定の%）。</p>
-  </section>
-
-<section class="panel a-check">
-    <div class="hh">この週のチェック</div>
-    <div class="checks" id="akm-check"></div>
-    <div class="hh" style="margin-top:6px">ペースと上限</div>
-    <div class="limits" id="akm-limits"></div>
-  </section>
-
-<section class="panel a-change">
-    <details id="akm-changeDetails">
-      <summary>この週を変える（%・Q1/Q2・日ごとの書き換え）</summary>
-      <div class="change-in">
-
-    <div class="hh">この週の週間距離</div>
-    <div class="kmcalc">
-      <label>ベース距離（km）<input id="akm-peakKmView" type="number" disabled></label>
-      <span class="op">×</span>
-      <label>この週（%）<input id="akm-pctInput" type="number" min="20" max="130" step="5" inputmode="numeric"></label>
-      <span class="op">→</span>
-      <div class="kmres"><span class="lbl">めやす</span><span class="big num" id="akm-kmOut"></span><span>km</span></div>
-    </div>
-    <div class="row" id="akm-kmChips"></div>
-    <p class="note" id="akm-kmNote"></p>
-    <div class="grid3">
-      <label>Q1の内容<select id="akm-q1Sel"></select></label>
-      <label>Q2の内容<select id="akm-q2Sel"></select></label>
-    </div>
-  
-        <div class="row" style="justify-content:space-between;margin-top:8px">
-          <div class="hh">この週のメニュー（日をタップして書き換え）</div>
-          <button class="btn ghost" id="akm-resetWeek" type="button">この週を元に戻す</button>
-        </div>
-        <div class="pacebar" id="akm-paceBar"></div>
-        <div class="week" id="akm-week"></div>
-        <div class="sum" id="akm-sum"></div>
-        <div class="hh" style="margin-top:8px">メニュー一覧（この週の距離で）</div>
-        
-    <p class="note">ダニエルズの上限（Mは週間距離の20%、Tは1回10%、ロング走は25〜30%）で距離を計算しています。「Q1にする」「Q2にする」でこの週のメニューに入ります。</p>
-    <div class="lib" id="akm-lib"></div>
-  
-      </div>
-    </details>
-  </section>
-</div>
-
-<dialog id="akm-settings" class="sheet" aria-label="設定">
-  <div class="sheet-in">
-    <div class="sheet-head"><div class="hh">設定</div><button class="navbtn" type="button" id="akm-closeSet" aria-label="閉じる">×</button></div>
+<!-- 設定タブ -->
+<section class="v-tab v-set" id="akm-tabSet" data-tab="set" hidden>
+  <h2 class="v-title">設定</h2>
+  <p class="v-sub">入れた数字はこの端末のブラウザに自動で保存されます。</p>
     <section class="sec"><div class="hh">レース</div>
     <div class="grid3">
+      <label>レース名（任意）<input id="akm-s_raceName" type="text" placeholder="例 とくしまマラソン2027"></label>
       <label>レース日<input id="akm-raceDate" type="date"></label>
       <label class="check" style="align-self:end"><input id="akm-autoMode" type="checkbox"> レース日から自動で組む</label>
     </div>
@@ -135,17 +85,17 @@
           <label>本番の予想VDOT（控えめに）<input id="akm-s_vGoal" type="number" step="0.1" inputmode="decimal"></label>
           <label>CP（W）※なければ空でOK<input id="akm-s_cp" type="number" inputmode="numeric"></label>
         </div>
-        <div class="note" id="akm-vdotNote"></div>
+        <p class="note">練習に使う VDOT とペースの切り替わりは「全体計画」に出ます。</p>
       </div>
     </details>
   </section>
-    <section class="sec"><div class="hh">距離</div><div class="grid3"><label>ベース距離（km）<input id="akm-peakKm" type="number" min="30" max="200" step="1" inputmode="numeric"></label></div><p class="note">いちばん多い週（ピーク週）の距離。週ごとの距離はこれに%をかけて出します。</p></section>
+<section class="sec"><div class="hh">距離</div><div class="grid3"><label>ピーク週の距離（km）<input id="akm-peakKm" type="number" min="30" max="200" step="1" inputmode="numeric"></label></div><p class="note">いちばん多い週（ピーク週）の距離。週ごとの距離はこれに%をかけて出します。</p></section>
     <section class="sec"><div class="hh">体重（任意）</div>
       <div class="grid3">
         <label>今の体重（kg）<input id="akm-s_wNow" type="number" step="0.1" inputmode="decimal"></label>
         <label>レースの目標体重（kg）<input id="akm-s_wGoal" type="number" step="0.1" inputmode="decimal"></label>
       </div>
-      <p class="note">入れると、減量する時期と1週間の目安が上に出ます（目安。ダニエルズの本の数字ではありません）。空にすると出しません。</p>
+      <p class="note">入れると、減量する時期と1週間の目安が「全体計画」に出ます（目安。ダニエルズの本の数字ではありません）。空にすると出しません。</p>
     </section>
     <section class="sec">
     <details id="akm-setDetails">
@@ -175,8 +125,11 @@
     </details>
     <p class="note">パワーはCPから（E 68〜76%、T 94〜97%）、ペースはVDOTから（ダニエルズの換算式）出しています。VDOTはダニエルズのやり方で、10km以上のレースから出します。最初の6週は「直近のレースのVDOT」と「本番の予想VDOT−2」の低いほう、中期6週は+1、最終期6週はさらに+1で、レースまでの週数に合わせて自動で切り替わります。初期値は僕（akirunner）の数字です（とくしまマラソン2027・ベース100km、CP 308W、直近のレースのVDOT 58、予想VDOT 61）。入れた数字はこの端末のブラウザに自動で保存されるので、次に開いたときもそのまま使えます。</p>
   </section>
-  </div>
-</dialog>
+</section>
+
+<!-- 今週のメニューを変える -->
+<dialog id="akm-edit" class="v-edit" aria-label="今週のメニューを変える"><div class="v-edit-in" id="akm-vEdit"></div></dialog>
+<dialog id="akm-confirm" class="v-confirm" aria-label="確認"><div class="v-confirm-in"><p id="akm-confirmMsg"></p><div class="v-confirm-btns"><button type="button" class="v-btn" id="akm-confirmNo">やめる</button><button type="button" class="v-btn v-danger" id="akm-confirmYes">元に戻す</button></div></div></dialog>
 
 <dialog id="akm-first" class="sheet first" aria-label="はじめに">
   <div class="sheet-in">
@@ -198,6 +151,10 @@
 </dialog>
 </div>
 
+  <div class="v-about">
+    <p>レース日とピーク週の距離を入れると、ダニエルズの2Q（ポイント練習が週2回）の考え方で、今日の練習とその週のメニューを出します。</p>
+    <p><a href="https://akirunner.com/2026/11/02/daniels-2q-weekly-menu/" target="_blank" rel="noopener">メニューの決め方（akirunner.com の記事）<span aria-hidden="true"> ↗</span></a></p>
+  </div>
   <div class="adslot" id="ad-bottom" hidden><div class="adlabel">広告</div><div class="adbox"></div></div>
 </main>
 
@@ -226,6 +183,11 @@
   </section>
 </footer>
 
-<script src="app.js?v=1.3.3"></script>
+<nav class="v-tabs" id="akm-tabs" aria-label="画面"><div class="v-tabs-in">
+  <button type="button" data-go="practice" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>練習</button>
+  <button type="button" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V6M17 20v-6M3 20h18"/></svg>全体計画</button>
+  <button type="button" data-go="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
+</div></nav>
+<script src="app.js?v=2.0.0"></script>
 </body>
 </html>
