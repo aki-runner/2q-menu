@@ -333,13 +333,13 @@ function initED(x,fromToday){const h=x.how||{};const kind=['E','Q1','Q2','R'].in
 const selOpts=(a,b,cur,pad)=>{let o='';for(let i=a;i<=b;i++)o+='<option value="'+i+'"'+(i===cur?' selected':'')+'>'+(pad?String(i).padStart(2,'0'):i)+'</option>';return o};
 function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
   const seg=(k,opts,cur)=>'<div class="v-seg">'+opts.map(o=>'<button type="button" data-'+k+'="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>').join('')+'</div>';
-  let h='<div class="v-editor"><div><div class="v-lab">種類</div>'+seg('ek',[['E','E'],['Q1','Q1'],['Q2','Q2'],['R','休養']],e.kind)+'</div>';
+  let h='<div class="v-editor">'+tplHTML()+'<div><div class="v-lab">種類</div>'+seg('ek',[['E','E'],['Q1','Q1'],['Q2','Q2'],['R','休養']],e.kind)+'</div>';
   if(e.kind!=='R'){
     if(!e.segOpen){
       h+='<div><div class="v-lab">入れ方</div>'+seg('em',[['km','距離'],['time','時間']],e.mode)+'</div>';
       if(e.mode==='km')h+='<label>距離（km）<input id="ed_km" type="number" step="0.1" min="0" inputmode="decimal" value="'+(e.km?f1(e.km):'')+'"></label>';
       else{const lr=S.lastRun;
-        if(lr)h+='<button type="button" class="v-last" id="ed_last"><span>前回と同じ：<b class="num">'+minTxt(lr.sec)+'・'+paceTxt(lr.pace)+'/km</b></span><span class="v-use">使う</span></button>';
+        if(lr&&!TPL().length)h+='<button type="button" class="v-last" id="ed_last"><span>前回と同じ：<b class="num">'+minTxt(lr.sec)+'・'+paceTxt(lr.pace)+'/km</b></span><span class="v-use">使う</span></button>';
         const hh=Math.floor(e.sec/3600),mm=Math.round(e.sec%3600/60),pm=Math.floor(e.pace/60),ps=Math.round(e.pace%60);
         h+='<div><div class="v-lab">時間</div><div class="tsel two"><label><select id="ed_h" aria-label="時間">'+selOpts(0,5,hh)+'</select><span>時間</span></label><label><select id="ed_m" aria-label="分">'+selOpts(0,59,mm,true)+'</select><span>分</span></label></div></div>'
           +'<div><div class="v-lab">ペース（/km）</div><div class="tsel two"><label><select id="ed_pm" aria-label="ペースの分">'+selOpts(2,9,pm)+'</select><span>分</span></label><label><select id="ed_ps" aria-label="ペースの秒">'+selOpts(0,59,ps,true)+'</select><span>秒</span></label></div>'
@@ -349,6 +349,7 @@ function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
     h+='<button type="button" class="v-more" id="ed_more" aria-expanded="'+e.segOpen+'">'+(e.segOpen?'▾ 区間で入れる（閉じると距離・時間で入れる）':'▸ くわしく：区間で入れる')+'</button>';
     if(e.segOpen)h+='<label>区間（E・M・T と距離か分）<input id="ed_seg" type="text" autocomplete="off" placeholder="例 E15分-T20分-E10分" value="'+esc(e.seg)+'"></label><p class="v-note" id="ed_hint"></p>';
   }
+  if(e.kind!=='R'&&!e.segOpen)h+=tplSaveHTML();
   h+='<label>メモ（任意）<input id="ed_memo" type="text" autocomplete="off" placeholder="例 予定は25km" value="'+esc(e.memo)+'"></label>'
     +'<div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div>';
   return h}
@@ -434,14 +435,38 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   if(openEditor!==null&&ED)wireED($('vEdit'),days[openEditor],renderEdit,()=>{openEditor=null;ED=null;render()});
   const rw=$('resetWeek');rw.onclick=()=>askConfirm(md(mon)+'〜'+md(sun)+' の週を、自動の内容に戻しますか？ この週で変えた%・Q1・Q2・日ごとの書き換えが消えます。',()=>{delete S.weeks[wkey()];save();openEditor=null;render()});
 }
-function wireED(ed,x,rerender,done){const q_=s=>ed.querySelector(s);ED.root=ed;
-    ed.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;rerender()});
-    ed.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{ED.mode=b.dataset.em;rerender()});
+/* ---------- 2.2.0 いつものジョグ（テンプレート）。この端末に S.tpls として保存。最大5つ ---------- */
+const TPL=()=>Array.isArray(S.tpls)?S.tpls:(S.tpls=[]);
+const tplSub=t=>t.mode==='time'?minTxt(t.sec)+' ・ '+paceTxt(t.pace)+'/km':f1(t.km)+'km ・ 距離';
+const tplKm=t=>t.mode==='time'?r1(t.sec/t.pace):r1(t.km);
+function tplHTML(){const ts=TPL();if(!ts.length)return '';const e=ED;
+  return '<div><div class="v-lab v-labr"><span>いつものジョグ</span><button type="button" class="v-lnk" id="tp_edit">'+(e.tplEdit?'終わる':'並べ替え・削除')+'</button></div><div class="v-tps">'
+    +ts.map((t,i)=>'<div class="v-tp'+(e.tpl===i&&!e.tplEdit?' on':'')+'">'+(e.tplEdit?'<span class="v-tpn"><b>'+esc(t.name)+'</b><small>'+tplSub(t)+'</small></span><span class="v-tpb"><button type="button" data-tup="'+i+'" aria-label="上へ"'+(i?'':' disabled')+'>↑</button><button type="button" data-tdel="'+i+'" aria-label="削除">✕</button></span>'
+      :'<button type="button" class="v-tpa" data-tp="'+i+'"><span class="v-tpn"><b>'+esc(t.name)+'</b><small>'+tplSub(t)+'</small></span><span class="v-tpk num">'+f1(tplKm(t))+'<small>km</small></span></button>')+'</div>').join('')+'</div></div>'}
+function tplSaveHTML(){const e=ED;
+  if(!e.tplNaming)return '<button type="button" class="v-lnk v-tpsave" id="tp_new">＋ この内容をテンプレートに保存</button>';
+  if(TPL().length>=5)return '<p class="v-note">テンプレートは5つまでです。「並べ替え・削除」で消してから保存してください。 <button type="button" class="v-lnk" id="tp_cancel">閉じる</button></p>';
+  return '<div class="v-tpform"><label>テンプレートの名前（空なら「'+esc(tplAuto())+'」）<input id="tp_name" type="text" autocomplete="off" maxlength="16" placeholder="例 いつものコース"></label><div class="v-acts"><button type="button" id="tp_cancel">やめる</button><button type="button" class="pr" id="tp_ok">保存</button></div></div>'}
+const tplAuto=()=>ED.mode==='time'?minTxt(ED.sec)+'・'+paceTxt(ED.pace):'E '+f1(ED.km)+'km';
+function wireTpl(q_,rerender){const ts=TPL();
+  const te=q_('#tp_edit');if(te)te.onclick=()=>{ED.tplEdit=!ED.tplEdit;rerender()};
+  ED.root.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const t=ts[+b.dataset.tp];ED.kind='E';ED.segOpen=false;ED.mode=t.mode;if(t.mode==='time'){ED.sec=t.sec;ED.pace=t.pace}else ED.km=t.km;ED.tpl=+b.dataset.tp;ED.tplNaming=false;rerender()});
+  ED.root.querySelectorAll('[data-tup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tup;if(i<1)return;[ts[i-1],ts[i]]=[ts[i],ts[i-1]];save();rerender()});
+  ED.root.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tdel;askConfirm('テンプレート「'+ts[i].name+'」を消しますか？',()=>{ts.splice(i,1);if(!ts.length)ED.tplEdit=false;ED.tpl=null;save();rerender()},'消す')});
+  const tn=q_('#tp_new');if(tn)tn.onclick=()=>{if(ED.mode==='km'&&!(ED.km>0)){const i=q_('#ed_km');if(i)i.focus();return}ED.tplNaming=true;rerender();const i=q_('#tp_name');if(i)i.focus()};
+  const tc=q_('#tp_cancel');if(tc)tc.onclick=()=>{ED.tplNaming=false;rerender()};
+  const tk=q_('#tp_ok');if(tk)tk.onclick=()=>{const nm_=(q_('#tp_name').value||'').trim()||tplAuto();
+    const t=ED.mode==='time'?{name:nm_,mode:'time',sec:ED.sec,pace:ED.pace}:{name:nm_,mode:'km',km:r1(ED.km)};
+    if(ts.length>=5)return;ts.push(t);ED.tpl=ts.length-1;ED.tplNaming=false;save();rerender()}}
+function wireED(ed,x,rerender,done){const q_=s=>ed.querySelector(s);ED.root=ed;wireTpl(q_,rerender);
+    ed.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.tpl=null;ED.kind=b.dataset.ek;rerender()});
+    ed.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{ED.tpl=null;ED.mode=b.dataset.em;rerender()});
+    const unT=()=>{ED.tpl=null;ed.querySelectorAll('.v-tp.on').forEach(d=>d.classList.remove('on'))};
     const res=()=>{const r=q_('#ed_res');if(r)r.textContent=ED.sec>0&&ED.pace>0?f1(r1(ED.sec/ED.pace)):'—'};res();
-    ['#ed_h','#ed_m'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.sec=(+q_('#ed_h').value)*3600+(+q_('#ed_m').value)*60;res()}});
-    ['#ed_pm','#ed_ps'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.pace=(+q_('#ed_pm').value)*60+(+q_('#ed_ps').value);res()}});
+    ['#ed_h','#ed_m'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.sec=(+q_('#ed_h').value)*3600+(+q_('#ed_m').value)*60;unT();res()}});
+    ['#ed_pm','#ed_ps'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.pace=(+q_('#ed_pm').value)*60+(+q_('#ed_ps').value);unT();res()}});
     const la=q_('#ed_last');if(la)la.onclick=()=>{ED.sec=S.lastRun.sec;ED.pace=S.lastRun.pace;rerender()};
-    const ek=q_('#ed_km');if(ek)ek.oninput=()=>{ED.km=parseFloat(ek.value)||0};
+    const ek=q_('#ed_km');if(ek)ek.oninput=()=>{ED.km=parseFloat(ek.value)||0;unT()};
     const mo=q_('#ed_more');if(mo)mo.onclick=()=>{ED.segOpen=!ED.segOpen;rerender();if(ED.segOpen){const i=q_('#ed_seg');if(i&&!ED.seg)i.focus()}};
     const sg=q_('#ed_seg');if(sg){sg.oninput=()=>{ED.seg=sg.value;segHint()};segHint()}
     const me=q_('#ed_memo');me.oninput=()=>{ED.memo=me.value};
