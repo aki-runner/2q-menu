@@ -726,3 +726,18 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 }
 @keyframes v-sheet-up{from{transform:translateY(100%)}to{transform:none}}
 @media (max-width:699px){#akm .v-eh .v-x{display:none}#akm .v-eh{padding-bottom:12px}}
+/* 2.4.0 メニューを替える（開いて選ぶ。今の案に印、おすすめの印、おすすめに戻す） */
+#akm .v-alt{margin-top:12px;border-top:1px solid var(--line)}
+#akm .v-alth{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 0 4px;border:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+#akm .v-alth>span:first-child{display:inline-flex;align-items:center;gap:8px}
+#akm .v-altchg{font-size:11px;font-weight:700;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:999px;padding:0 7px}
+#akm .v-alt.open .v-alth .v-cv{transform:rotate(-135deg);margin-top:6px}
+#akm .v-altnote{margin:4px 0 8px}
+#akm .v-altb.on{background:color-mix(in srgb,var(--acc) 10%,var(--field));cursor:default}
+#akm .v-altr{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);box-sizing:border-box}
+#akm .v-altb.on .v-altr{border:5px solid var(--acc)}
+#akm .v-altrec{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--sub);border:1px solid var(--line2);border-radius:999px;padding:0 7px;vertical-align:1px}
+#akm .v-altback{display:block;margin-top:10px;font-size:13px;color:var(--acc)}
+/* PC は練習バランスを左の列に出す */
+#akm .v-pbal2{display:none}
+@media (min-width:1000px){#akm .v-pbal2:not(:empty){display:block;margin-top:18px}#akm .v-pr .v-pbal{display:none}}

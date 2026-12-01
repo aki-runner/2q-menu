@@ -188,7 +188,7 @@ function zoneTable(rows,withKm){const cp=!!S.cp;
 let qOpen={};
 function renderPractice(ws){
   const {n,p,km,pct,autoPct}=weekSetup();TV=tvFor(n);const days=buildWeek();
-  {const rr=p&&(p.race||p.recover);const bw=weekData();const bb=document.getElementById('akm-vBal');if(bb)bb.innerHTML=rr?'':'<h3 class="v-h3">今週の練習バランス</h3>'+balRows(km,bw,rr,false)+BAL_LEG}const mon=curMonday();const sun=new Date(mon.getTime()+6*DAY);const t0=today0();
+  {const rr=p&&(p.race||p.recover);const bw=weekData();const bb=document.getElementById('akm-vBal');const bh_=rr?'':'<h3 class="v-h3">今週の練習バランス</h3>'+balRows(km,bw,rr,false)+BAL_LEG;if(bb)bb.innerHTML=bh_;const bb2=document.getElementById('akm-vBal2');if(bb2)bb2.innerHTML=bh_}const mon=curMonday();const sun=new Date(mon.getTime()+6*DAY);const t0=today0();
   // レースと今の時期
   const r=parseISO(S.raceDate);const dl=r?Math.round((r-t0)/DAY):null;
   const w0=ws.length?ws[0]:null;let meta='';
@@ -236,8 +236,10 @@ function renderPractice(ws){
     if(!qOpen[wk])qOpen[wk]={};const up=qs.find(x=>Math.round((new Date(mon.getTime()+x.i*DAY)-t0)/DAY)>=0)||qs[0];const isOpen=i=>(i in qOpen[wk])?qOpen[wk][i]:i===up.i;
     /* 2.3.0 開いたカードに「ほかの案」。押すとその週のQ1・Q2をその案に替える（今週のメニューを変えると同じ動き） */
     const st=weekSetup();const noAlt=p&&(p.race||p.recover);
-    const altHTML=x=>{if(noAlt)return '';const slot=x.kind==='Q1'?'q1':'q2';const cur=slot==='q1'?st.q1:st.q2;const opts=(slot==='q1'?q1Options(km):q2Options(km)).filter(o=>o.id!==cur);if(!opts.length)return '';
-      return '<div class="v-alt"><div class="v-lab">ほかの案に替える</div><div class="v-altl">'+opts.map(o=>'<button type="button" class="v-altb" data-alt="'+slot+'" data-id="'+o.id+'" data-day="'+x.i+'"><span class="v-altn">'+esc(o.name)+'</span><span class="v-altk num">'+f1(total(o.parts))+'<small>km</small></span><span class="v-altc" aria-hidden="true">›</span></button>').join('')+'</div></div>'};
+    const altHTML=x=>{if(noAlt)return '';const slot=x.kind==='Q1'?'q1':'q2';const cur=slot==='q1'?st.q1:st.q2;const rec=st.p?st.p[slot]:(slot==='q1'?S.q1:S.q2);
+      const opts=slot==='q1'?q1Options(km):q2Options(km);if(opts.length<2)return '';const k=wk+slot;const op=!!altOpen[k];const isRec=cur===rec;
+      return '<div class="v-alt'+(op?' open':'')+'"><button type="button" class="v-alth" data-altt="'+k+'" aria-expanded="'+op+'"><span>メニューを替える'+(isRec?'':'<span class="v-altchg">おすすめから変更中</span>')+'</span><span class="v-cv" aria-hidden="true"></span></button>'
+        +(op?'<p class="v-note v-altnote">押すと、この週の'+x.kind+'がその案に替わります。「おすすめ」は、この時期の基本のメニューです。</p><div class="v-altl">'+opts.map(o=>{const on=o.id===cur;return '<button type="button" class="v-altb'+(on?' on':'')+'" data-alt="'+slot+'" data-id="'+o.id+'" data-day="'+x.i+'" aria-pressed="'+on+'"><span class="v-altr" aria-hidden="true"></span><span class="v-altn">'+esc(o.name)+(o.id===rec?'<span class="v-altrec">おすすめ</span>':'')+'</span><span class="v-altk num">'+f1(total(o.parts))+'<small>km</small></span></button>'}).join('')+'</div>'+(isRec?'':'<button type="button" class="v-lnk v-altback" data-alt="'+slot+'" data-id="'+rec+'" data-day="'+x.i+'">おすすめに戻す</button>'):'')+'</div>'};
     $('vQs').innerHTML=qs.map(x=>{const d=new Date(mon.getTime()+x.i*DAY);const rl=Math.round((d-t0)/DAY);const op=isOpen(x.i);
       const segs=segsOf(x);const showTxt=x.txt&&segs.length>1;
       return '<div class="v-qp'+(op?' open':'')+'"><button type="button" class="v-qh" data-q="'+x.i+'" aria-expanded="'+op+'"><span class="v-q">'+x.kind+'</span><span>'+mdw(d)+(rl===0?'・今日':rl===1?'・明日':'')+'</span><span class="v-cv" aria-hidden="true"></span></button>'
@@ -245,7 +247,8 @@ function renderPractice(ws){
         +(op?((showTxt?'<p class="v-bd">'+esc(x.txt)+'</p>':'')+(segs.length?zoneTable(segs,true):'')+altHTML(x)+'<button type="button" class="v-next v-tedit" data-qe="'+x.i+'"><span>'+IC.pen+'この練習を変える</span><span aria-hidden="true">›</span></button>'):'')+'</div>'}).join('');
     $('vQs').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const k=+b.dataset.q;qOpen[wk][k]=!isOpen(k);render()});
     $('vQs').querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>openDay(+b.dataset.qe));
-    $('vQs').querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{const slot=b.dataset.alt,id=b.dataset.id,di=+b.dataset.day;const w8=W8();
+    $('vQs').querySelectorAll('[data-altt]').forEach(b=>b.onclick=()=>{altOpen[b.dataset.altt]=!altOpen[b.dataset.altt];render()});
+    $('vQs').querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{const slot=b.dataset.alt,id=b.dataset.id,di=+b.dataset.day;const w8=W8();if(id===(slot==='q1'?st.q1:st.q2))return;
       const go=()=>{if(slot==='q1'){w8.q1=id;delete w8.edits[S.q1Day];if(!S.auto)S.q1=id}else{w8.q2=id;delete w8.edits[S.q2Day];if(!S.auto)S.q2=id}save();render()};
       if(w8.edits&&w8.edits[di])askConfirm('この日は書き換えてあります。ほかの案に替えると、書き換えた中身は消えます。',go,'替える');else go()});
   }
@@ -344,7 +347,7 @@ function parseSegT(str){let t=String(str||'').replace(/[Ａ-Ｚａ-ｚ０-９．
 const segItemTxt=a=>a.map(x=>x.rest?'休'+x.rest:x.g?'（'+segItemTxt(x.g)+'）×'+x.n:x.z+' '+(x.min!=null?f1(x.min)+'分':f1(x.km)+'km')+(x.n>1?'×'+x.n:'')).join('＋');
 const segTxt=sg=>sg.items?segItemTxt(sg.items):sg.map(q=>q.z+' '+(q.min!=null?f1(q.min)+'分':f1(q.km)+'km')).join('＋');
 const hasQ=x=>x.g?x.g.some(hasQ):(x.z&&x.z!=='E');
-let ED=null;
+let ED=null;const altOpen={};
 function initED(x,fromToday){const h=x.how||{};const kind=['E','Q1','Q2','R'].includes(x.kind)?x.kind:'E';const sg=x.kind==='R'?[]:segsOf(x);
   const multi=sg.length>1;const src=h.mode==='seg'?h.src:(multi?sg.map(q=>q[0]+f1(q[1])).join('-'):'');
   const mode=h.mode==='time'||h.mode==='km'?h.mode:(x.edited?'km':(S.edMode||'time'));
