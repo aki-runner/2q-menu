@@ -518,6 +518,18 @@ function renderDay(){if(dayIdx===null||!ED)return;TV=tvFor(weekSetup().n);const 
   wireED($('vDay'),x,renderDay,()=>{ddlg.close();render()})}
 ddlg.addEventListener('close',()=>{dayIdx=null;ED=null;$('vDay').innerHTML=''});
 [edlg,ddlg].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+/* 2.3.1 スマホ：下にスワイプで閉じる（つまみ・見出しから、または中身がいちばん上のとき） */
+[edlg,ddlg].forEach(d=>{let y0=null,dy=0,t0=0,ok=false;const sc=()=>d.querySelector('.v-edit-in');const mob=()=>matchMedia('(max-width:699px)').matches;
+  d.addEventListener('touchstart',e=>{if(!mob()||e.touches.length!==1)return;const s_=sc();const t=e.target;
+    if(t.closest&&t.closest('input,select,textarea'))return;
+    ok=!!(t.closest&&t.closest('.v-eh'))||(s_&&s_.scrollTop<=0);if(!ok)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+  d.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;
+    if(dy<=0){d.style.transform='';return}const s_=sc();if(s_&&s_.scrollTop>0&&!(e.target.closest&&e.target.closest('.v-eh'))){y0=null;d.style.transform='';return}
+    e.preventDefault();d.classList.add('v-drag');d.style.transition='none';d.style.transform='translateY('+dy+'px)'},{passive:false});
+  d.addEventListener('touchend',()=>{if(y0===null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;d.style.transition='transform .2s ease-out';
+    if(dy>110||(dy>40&&v>0.6)){d.style.transform='translateY(100%)';setTimeout(()=>d.close(),190)}else d.style.transform=''});
+  d.addEventListener('close',()=>{d.style.transition='';d.style.transform='';d.classList.remove('v-drag')});
+});
 const cdlg=$('confirm');let cYes=null;
 function askConfirm(msg,yes,label){$('confirmMsg').textContent=msg;$('confirmYes').textContent=label||'元に戻す';cYes=yes;try{cdlg.showModal()}catch(e){if(confirm(msg))yes()}}
 $('confirmNo').onclick=()=>cdlg.close();$('confirmYes').onclick=()=>{cdlg.close();if(cYes)cYes()};

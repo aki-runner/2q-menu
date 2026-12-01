@@ -715,3 +715,13 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 #akm .v-altk{font-weight:800;font-size:15px;white-space:nowrap}
 #akm .v-altk small{font-size:11px;color:var(--sub);margin-left:1px}
 #akm .v-altc{color:var(--faint);font-size:16px}
+/* 2.3.1 スマホは書き換え画面を下から出すシートに。上のつまみ（またはいちばん上までスクロールした状態）を下にスワイプで閉じる */
+@media (max-width:699px){
+  #akm dialog.v-edit[open]{inset:auto 0 0 0;top:auto;height:92vh;height:92dvh;border-radius:18px 18px 0 0;overflow:hidden;animation:v-sheet-up .24s ease-out}
+  #akm dialog#akm-day[open]{height:auto;max-height:92vh;max-height:92dvh}
+  #akm dialog#akm-day .v-edit-in{height:auto;max-height:92vh;max-height:92dvh}
+  #akm .v-eh{padding-top:22px}
+  #akm .v-eh::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line2)}
+  #akm dialog.v-edit.v-drag{animation:none}
+}
+@keyframes v-sheet-up{from{transform:translateY(100%)}to{transform:none}}
