@@ -214,7 +214,7 @@ function renderPractice(ws){
     +(t.memo?'<p class="v-memo">'+esc(t.memo)+'</p>':'')
     +(t.kind==='RACE'?'':'<button type="button" class="v-next v-tedit" id="akm-editDay"><span>'+IC.pen+'この日を変える</span><span aria-hidden="true">›</span></button>')+nx;
   const go=d=>{viewDay+=d;if(viewDay<0){weekOffset--;viewDay=6}if(viewDay>6){weekOffset++;viewDay=0}render()};
-  {const ebt=document.getElementById('akm-editDay');if(ebt)ebt.onclick=()=>openEdit(viewDay)}
+  {const ebt=document.getElementById('akm-editDay');if(ebt)ebt.onclick=()=>openDay(viewDay)}
   $('prevDay').onclick=()=>go(-1);$('nextDay').onclick=()=>go(1);const n2=document.getElementById('akm-nextDay2');if(n2)n2.onclick=()=>go(1);
   const back=$('vBack');back.hidden=isToday;if(!isToday){const td=t0;back.textContent='今日に戻る（'+md(td)+' '+wdOf(td)+'）';back.onclick=()=>{weekOffset=0;viewDay=todayIdx();render()}}
   // 週のカレンダー
@@ -233,8 +233,9 @@ function renderPractice(ws){
       const segs=segsOf(x);const showTxt=x.txt&&segs.length>1;
       return '<div class="v-qp'+(op?' open':'')+'"><button type="button" class="v-qh" data-q="'+x.i+'" aria-expanded="'+op+'"><span class="v-q">'+x.kind+'</span><span>'+mdw(d)+(rl===0?'・今日':rl===1?'・明日':'')+'</span><span class="v-cv" aria-hidden="true"></span></button>'
         +'<div class="v-qm"><span class="v-qt">'+esc(nm(x.title))+(x.edited?' <span class="v-ed">変更あり</span>':'')+'</span><span class="v-qk num">'+f1(x.km)+'<small>km</small></span></div>'
-        +(op?((showTxt?'<p class="v-bd">'+esc(x.txt)+'</p>':'')+(segs.length?zoneTable(segs,true):'')):'')+'</div>'}).join('');
+        +(op?((showTxt?'<p class="v-bd">'+esc(x.txt)+'</p>':'')+(segs.length?zoneTable(segs,true):'')+'<button type="button" class="v-next v-tedit" data-qe="'+x.i+'"><span>'+IC.pen+'この練習を変える</span><span aria-hidden="true">›</span></button>'):'')+'</div>'}).join('');
     $('vQs').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const k=+b.dataset.q;qOpen[wk][k]=!isOpen(k);render()});
+    $('vQs').querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>openDay(+b.dataset.qe));
   }
 }
 
@@ -351,7 +352,7 @@ function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
   h+='<label>メモ（任意）<input id="ed_memo" type="text" autocomplete="off" placeholder="例 予定は25km" value="'+esc(e.memo)+'"></label>'
     +'<div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div>';
   return h}
-function segHint(){const el=document.getElementById('ed_hint');if(!el)return;const sg=parseSegT(ED.seg);
+function segHint(){const el=ED.root.querySelector('#ed_hint');if(!el)return;const sg=parseSegT(ED.seg);
   if(!ED.seg.trim()){el.innerHTML='例 E15分-T20分-E10分、E3.2-T6.4-E3.2。分は各ゾーンの目安ペースで km に直します。';return}
   if(!sg){el.innerHTML='<span class="v-err">読めませんでした。E・M・T のあとに距離（km）か「分」を書いてください。</span>';return}
   const t=r1(sg.reduce((a,q)=>a+q.km,0));const by=['E','M','T'].map(z=>{const k=r1(sg.filter(q=>q.z===z).reduce((a,q)=>a+q.km,0));return k?z+' '+f1(k)+'km':''}).filter(Boolean).join('・');
@@ -361,10 +362,10 @@ const segName=(e,keep)=>{if(keep&&e.seg===e.seg0)return keep;const c=(parseSegT(
 function edSave(x){const e=ED;let ed;
   if(e.kind==='R')ed={title:'休養',txt:'完全休養',km:0,kind:'R',zones:[],eparts:null,memo:e.memo||'休養も練習の一部（ダニエルズ）',how:{mode:'km'},countKm:true};
   else{let parts,txt,how;
-    if(e.segOpen){const sg=parseSegT(e.seg);if(!sg){segHint();const i=document.getElementById('ed_seg');if(i)i.focus();return false}
+    if(e.segOpen){const sg=parseSegT(e.seg);if(!sg){segHint();const i=ED.root.querySelector('#ed_seg');if(i)i.focus();return false}
       parts=sg.map(q=>[q.z,q.km]);txt=segTxt(sg);how={mode:'seg',src:e.seg}}
     else if(e.mode==='time'){if(!(e.sec>0&&e.pace>0))return false;parts=[['E',r1(e.sec/e.pace)]];txt='ペース '+paceTxt(e.pace)+'/km';how={mode:'time',sec:e.sec,pace:e.pace};S.lastRun={sec:e.sec,pace:e.pace}}
-    else{const k=r1(+e.km||0);if(!(k>0)){const i=document.getElementById('ed_km');if(i)i.focus();return false}parts=[['E',k]];txt='E '+f1(k)+'km';how={mode:'km'}}
+    else{const k=r1(+e.km||0);if(!(k>0)){const i=ED.root.querySelector('#ed_km');if(i)i.focus();return false}parts=[['E',k]];txt='E '+f1(k)+'km';how={mode:'km'}}
     const km=r1(total(parts));const keep=x.kind===e.kind?nm(x.title):'';let title;
     if(e.kind==='E')title=how.mode==='time'?'E '+minTxt(e.sec):how.mode==='seg'?'Eランニング':'E';
     else if(e.kind==='Q1')title='Q1：'+(how.mode==='time'?'ロング走 '+minTxt(e.sec):how.mode==='seg'?segName(e,keep||'ロング走'):(keep||'ロング走'));
@@ -430,22 +431,36 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   $('vEdit').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const w8=W8(),id=b.dataset.id;if(b.dataset.pick==='q1'){w8.q1=id;delete w8.edits[S.q1Day];if(!S.auto)S.q1=id}else{w8.q2=id;delete w8.edits[S.q2Day];if(!S.auto)S.q2=id}save();render()});
   const pi=document.getElementById('akm-pctInput');if(pi)pi.onchange=e=>{const v=parseInt(e.target.value,10);if(v>=20&&v<=130)setPct(v)};
   $('vEdit').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const i=+b.dataset.day;openEditor=openEditor===i?null:i;if(openEditor!==null)initED(days[i],false);renderEdit()});
-  if(openEditor!==null&&ED){const x=days[openEditor];const ed=$('vEdit');const q_=s=>ed.querySelector(s);
-    ed.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;renderEdit()});
-    ed.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{ED.mode=b.dataset.em;renderEdit()});
+  if(openEditor!==null&&ED)wireED($('vEdit'),days[openEditor],renderEdit,()=>{openEditor=null;ED=null;render()});
+  const rw=$('resetWeek');rw.onclick=()=>askConfirm(md(mon)+'〜'+md(sun)+' の週を、自動の内容に戻しますか？ この週で変えた%・Q1・Q2・日ごとの書き換えが消えます。',()=>{delete S.weeks[wkey()];save();openEditor=null;render()});
+}
+function wireED(ed,x,rerender,done){const q_=s=>ed.querySelector(s);ED.root=ed;
+    ed.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;rerender()});
+    ed.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{ED.mode=b.dataset.em;rerender()});
     const res=()=>{const r=q_('#ed_res');if(r)r.textContent=ED.sec>0&&ED.pace>0?f1(r1(ED.sec/ED.pace)):'—'};res();
     ['#ed_h','#ed_m'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.sec=(+q_('#ed_h').value)*3600+(+q_('#ed_m').value)*60;res()}});
     ['#ed_pm','#ed_ps'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.pace=(+q_('#ed_pm').value)*60+(+q_('#ed_ps').value);res()}});
-    const la=q_('#ed_last');if(la)la.onclick=()=>{ED.sec=S.lastRun.sec;ED.pace=S.lastRun.pace;renderEdit()};
+    const la=q_('#ed_last');if(la)la.onclick=()=>{ED.sec=S.lastRun.sec;ED.pace=S.lastRun.pace;rerender()};
     const ek=q_('#ed_km');if(ek)ek.oninput=()=>{ED.km=parseFloat(ek.value)||0};
-    const mo=q_('#ed_more');if(mo)mo.onclick=()=>{ED.segOpen=!ED.segOpen;renderEdit();if(ED.segOpen){const i=q_('#ed_seg');if(i&&!ED.seg)i.focus()}};
+    const mo=q_('#ed_more');if(mo)mo.onclick=()=>{ED.segOpen=!ED.segOpen;rerender();if(ED.segOpen){const i=q_('#ed_seg');if(i&&!ED.seg)i.focus()}};
     const sg=q_('#ed_seg');if(sg){sg.oninput=()=>{ED.seg=sg.value;segHint()};segHint()}
     const me=q_('#ed_memo');me.oninput=()=>{ED.memo=me.value};
-    q_('#ed_save').onclick=()=>{if(!edSave(x))return;const ft=ED.fromToday;openEditor=null;ED=null;if(ft)edlg.close();render()};
-    q_('#ed_clear').onclick=()=>{delete W8().edits[x.i];save();openEditor=null;ED=null;render()};
+    q_('#ed_save').onclick=()=>{if(!edSave(x))return;done()};
+    q_('#ed_clear').onclick=()=>{delete W8().edits[x.i];save();done()};
   }
-  const rw=$('resetWeek');rw.onclick=()=>askConfirm(md(mon)+'〜'+md(sun)+' の週を、自動の内容に戻しますか？ この週で変えた%・Q1・Q2・日ごとの書き換えが消えます。',()=>{delete S.weeks[wkey()];save();openEditor=null;render()});
-}
+/* ---------- 2.1.1 1日だけを変える画面（7日のマス・今日のカード・ポイント練習から開く） ---------- */
+const ddlg=$('day');let dayIdx=null;
+function openDay(i){TV=tvFor(weekSetup().n);const x=buildWeek()[i];if(!x||x.kind==='RACE')return;
+  openEditor=null;$('vEdit').innerHTML='';dayIdx=i;initED(x,true);
+  try{ddlg.showModal()}catch(e){ddlg.setAttribute('open','')}renderDay();const c=$('vDay');if(c)c.scrollTop=0}
+function renderDay(){if(dayIdx===null||!ED)return;TV=tvFor(weekSetup().n);const x=buildWeek()[dayIdx];const d=new Date(curMonday().getTime()+dayIdx*DAY);
+  $('vDay').innerHTML='<div class="v-eh"><button type="button" class="v-x" id="akm-closeDay" aria-label="閉じる">✕</button><h2>'+mdw(d)+' の練習を変える</h2></div>'
+    +'<p class="v-sub">いま：'+((x.kind==='Q1'||x.kind==='Q2')?'<b class="v-q">'+x.kind+'</b> ':'')+esc(dname(x))+(x.kind!=='R'?' ・ <span class="num">'+f1(x.km)+'</span>km':'')+(x.edited?' <span class="v-ed">変更あり</span>':'')+'</p>'
+    +'<p class="v-saved">'+IC.ok+'保存すると、この日だけが変わります</p>'+edHTML()
+    +'<p class="v-note v-dayfoot">週の距離や Q1・Q2 の選び直しは「今週のメニューを変える」から。</p>';
+  $('closeDay').onclick=()=>ddlg.close();
+  wireED($('vDay'),x,renderDay,()=>{ddlg.close();render()})}
+ddlg.addEventListener('close',()=>{dayIdx=null;ED=null;$('vDay').innerHTML=''});
 const cdlg=$('confirm');let cYes=null;
 function askConfirm(msg,yes,label){$('confirmMsg').textContent=msg;$('confirmYes').textContent=label||'元に戻す';cYes=yes;try{cdlg.showModal()}catch(e){if(confirm(msg))yes()}}
 $('confirmNo').onclick=()=>cdlg.close();$('confirmYes').onclick=()=>{cdlg.close();if(cYes)cYes()};

@@ -627,3 +627,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 #akm .v-tedit span:first-child{display:inline-flex;align-items:center;gap:6px}
 #akm .v-tedit svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #akm .v-tedit+.v-next{margin-top:0}
+/* 2.1.1 1日だけを変える画面 */
+#akm-vDay .v-sub{font-size:14px;color:var(--text);margin:12px 0 2px}
+#akm-vDay .v-sub .v-q{color:var(--acc);font-weight:800}
+#akm-vDay .v-editor{margin-top:12px}
+#akm .v-dayfoot{margin-top:14px}
+#akm .v-qp .v-tedit{margin-top:10px}
