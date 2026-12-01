@@ -4,7 +4,7 @@
 
 ## いまの状態
 
-- 公開：https://2q.akirunner.com （v1.3.3）。2.0.0（タブの画面に作り直し）はブランチ v2-tabs で確認待ち（2026-12-01）。2q-menu.pages.dev も同じ
+- 公開：https://2q.akirunner.com （v2.0.1：練習・全体計画・設定のタブの画面。2026-12-01 公開）。記事 akirunner-site PR #25 は v2.0.1 の画面で撮り直し済み・マージ待ち。2q-menu.pages.dev も同じ
 - リポジトリ：aki-runner/2q-menu（Public）。main に push すると Cloudflare Pages「2q-menu」が自動で公開（1〜2分）
   - GitHub の Cloudflare アプリの対象リポジトリに 2q-menu を追加済み（これが無いと自動公開されない）
 - 元のコード：akirunner.com の記事 `src/content/posts/2026/11/02/daniels-2q-weekly-menu/index.md`（aki-runner/akirunner-site、本番ブランチ import-wordpress）の中のツール
