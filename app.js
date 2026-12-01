@@ -156,9 +156,9 @@ function zinfo(z){const q=Z();
   return{w:'',p:'—'}}
 const dash=s=>String(s).replace(/〜/g,'–');
 function dayZones(x){if(x.kind==='RACE'||x.countKm===false||!(+x.km))return{};
-  let ps=null;if(!x.edited&&x.parts)ps=x.parts;else{ps=parseSeg(x.txt);if(!ps)ps=[[(x.zones&&x.zones[0])||'E',+x.km]]}
+  let ps=null;if(x.edited&&x.eparts)ps=x.eparts;else if(!x.edited&&x.parts)ps=x.parts;else{ps=parseSeg(x.txt);if(!ps)ps=[[(x.zones&&x.zones[0])||'E',+x.km]]}
   const o={};ps.forEach(q=>{o[q[0]]=(o[q[0]]||0)+q[1]});return o}
-const segsOf=x=>{if(!x.edited&&x.parts)return x.parts;const ps=parseSeg(x.txt);if(ps)return ps;return (x.zones&&x.zones.length)?[[x.zones[0],+x.km]]:[]};
+const segsOf=x=>{if(x.edited&&x.eparts)return x.eparts;if(!x.edited&&x.parts)return x.parts;const ps=parseSeg(x.txt);if(ps)return ps;return (x.zones&&x.zones.length)?[[x.zones[0],+x.km]]:[]};
 function weekData(){const {n,p,km,pct,autoPct}=weekSetup();const days=buildWeek();const z={E:0,M:0,T:0};let mMax=0,tMax=0;
   days.forEach(x=>{const d=dayZones(x);['E','M','T'].forEach(k=>{z[k]+=d[k]||0});mMax=Math.max(mMax,d.M||0);tMax=Math.max(tMax,d.T||0)});
   return {n,p,km,pct,autoPct,days,z,mMax,tMax}}
@@ -211,8 +211,10 @@ function renderPractice(ws){
   $('vToday').innerHTML='<div class="v-th"><span class="v-tl">'+lab+'</span><span class="v-td">'+mdw(dd)+relTxt+(t.edited?' <span class="v-ed">変更あり</span>':'')+'</span><button class="v-ib" type="button" id="akm-prevDay" aria-label="前の日">‹</button><button class="v-ib" type="button" id="akm-nextDay" aria-label="次の日">›</button></div>'
     +'<div class="v-tm"><span class="v-tt'+(dname(t).length>9?' long':'')+'">'+((t.kind==='Q1'||t.kind==='Q2')?'<b class="v-q">'+t.kind+'</b>':'')+esc(dname(t))+'</span><span class="v-tk num">'+(t.kind==='RACE'?'42.195':(t.km?f1(t.km):'0'))+'<small>km</small></span></div>'
     +(simple?'':'<p class="v-detail">'+esc(t.txt)+'</p>')+zh
-    +(t.memo?'<p class="v-memo">'+esc(t.memo)+'</p>':'')+nx;
+    +(t.memo?'<p class="v-memo">'+esc(t.memo)+'</p>':'')
+    +(t.kind==='RACE'?'':'<button type="button" class="v-next v-tedit" id="akm-editDay"><span>'+IC.pen+'この日を変える</span><span aria-hidden="true">›</span></button>')+nx;
   const go=d=>{viewDay+=d;if(viewDay<0){weekOffset--;viewDay=6}if(viewDay>6){weekOffset++;viewDay=0}render()};
+  {const ebt=document.getElementById('akm-editDay');if(ebt)ebt.onclick=()=>openEdit(viewDay)}
   $('prevDay').onclick=()=>go(-1);$('nextDay').onclick=()=>go(1);const n2=document.getElementById('akm-nextDay2');if(n2)n2.onclick=()=>go(1);
   const back=$('vBack');back.hidden=isToday;if(!isToday){const td=t0;back.textContent='今日に戻る（'+md(td)+' '+wdOf(td)+'）';back.onclick=()=>{weekOffset=0;viewDay=todayIdx();render()}}
   // 週のカレンダー
@@ -304,20 +306,89 @@ function drawWeight(ws,WP){const el=$('vWChart');const cw=el.clientWidth||358,x0
   g+='<text x="'+(x0-6)+'" y="12" text-anchor="end" class="ax">kg</text><line x1="'+x0+'" x2="'+cw+'" y1="'+(y0+10)+'" y2="'+(y0+10)+'" class="gl"/><text x="'+(x0-6)+'" y="'+(y0+24)+'" text-anchor="end" class="ax">週前</text>';
   el.innerHTML='<svg viewBox="0 0 '+cw+' '+(y0+30)+'" width="100%" style="display:block" role="img" aria-label="体重の目安">'+g+'</svg>'}
 
+/* ---------- 2.1.0 アイコン・日ごとの書き換え（時間とペースから距離を出す） ---------- */
+const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
+const IC={trend:svg('<path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/>'),cal:svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  gauge:svg('<circle cx="12" cy="13" r="8"/><path d="M12 13l4-3M12 3v2"/>'),pen:svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  ok:svg('<path d="M5 12l4 4 10-10"/>'),up:svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),dn:svg('<path d="M12 5v14M6 13l6 6 6-6"/>'),no:svg('<path d="M7 12h10"/>')};
+// ゾーンの目安ペース（秒/km）。E は幅の真ん中。上の計算（vFor・timeFor）をそのまま使う
+const secAt=fr=>1000/vFor(TV.v*fr)*60;
+const zSec=z=>z==='M'?timeFor(42195,TV.v)/42.195:z==='T'?secAt(.88):(secAt(.74)+secAt(.59))/2;
+const minTxt=sec=>Math.round(sec/60)+'分';
+// 区間：「E15分-T20分-E10分」「E3.2-T6.4-E3.2」。分は各ゾーンの目安ペースで km に直す
+const SEGRE=/([EMT])\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(分|MIN|KM)?/g;
+function parseSegT(str){const t=String(str||'').replace(/[Ａ-Ｚａ-ｚ０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toUpperCase();
+  const out=[];t.replace(SEGRE,(m,z,v,u)=>{v=parseFloat(v);const mn=u==='分'||u==='MIN';out.push({z,min:mn?v:null,km:mn?r1(v*60/zSec(z)):v});return''});
+  const rest=t.replace(SEGRE,'').replace(/[\s\-－ー―＋+・,、→>]/g,'');return out.length&&!rest?out:null}
+const segTxt=sg=>sg.map(q=>q.z+' '+(q.min!=null?f1(q.min)+'分':f1(q.km)+'km')).join('＋');
+let ED=null;
+function initED(x,fromToday){const h=x.how||{};const kind=['E','Q1','Q2','R'].includes(x.kind)?x.kind:'E';const sg=x.kind==='R'?[]:segsOf(x);
+  const multi=sg.length>1;const src=h.mode==='seg'?h.src:(multi?sg.map(q=>q[0]+f1(q[1])).join('-'):'');
+  const mode=h.mode==='time'||h.mode==='km'?h.mode:(x.edited?'km':(S.edMode||'time'));
+  const lr=S.lastRun;const eSec=zSec('E');
+  ED={kind,mode,segOpen:h.mode==='seg'||multi,seg:src,seg0:src,km:+x.km||0,
+    sec:h.sec||(lr?lr.sec:Math.max(1800,Math.round((+x.km||10)*eSec/300)*300)),pace:h.pace||Math.round(eSec),
+    memo:x.edited?(x.memo||''):'',fromToday:!!fromToday,err:''}}
+const selOpts=(a,b,cur,pad)=>{let o='';for(let i=a;i<=b;i++)o+='<option value="'+i+'"'+(i===cur?' selected':'')+'>'+(pad?String(i).padStart(2,'0'):i)+'</option>';return o};
+function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
+  const seg=(k,opts,cur)=>'<div class="v-seg">'+opts.map(o=>'<button type="button" data-'+k+'="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>').join('')+'</div>';
+  let h='<div class="v-editor"><div><div class="v-lab">種類</div>'+seg('ek',[['E','E'],['Q1','Q1'],['Q2','Q2'],['R','休養']],e.kind)+'</div>';
+  if(e.kind!=='R'){
+    if(!e.segOpen){
+      h+='<div><div class="v-lab">入れ方</div>'+seg('em',[['km','距離'],['time','時間']],e.mode)+'</div>';
+      if(e.mode==='km')h+='<label>距離（km）<input id="ed_km" type="number" step="0.1" min="0" inputmode="decimal" value="'+(e.km?f1(e.km):'')+'"></label>';
+      else{const lr=S.lastRun;
+        if(lr)h+='<button type="button" class="v-last" id="ed_last"><span>前回と同じ：<b class="num">'+minTxt(lr.sec)+'・'+paceTxt(lr.pace)+'/km</b></span><span class="v-use">使う</span></button>';
+        const hh=Math.floor(e.sec/3600),mm=Math.round(e.sec%3600/60),pm=Math.floor(e.pace/60),ps=Math.round(e.pace%60);
+        h+='<div><div class="v-lab">時間</div><div class="tsel two"><label><select id="ed_h" aria-label="時間">'+selOpts(0,5,hh)+'</select><span>時間</span></label><label><select id="ed_m" aria-label="分">'+selOpts(0,59,mm,true)+'</select><span>分</span></label></div></div>'
+          +'<div><div class="v-lab">ペース（/km）</div><div class="tsel two"><label><select id="ed_pm" aria-label="ペースの分">'+selOpts(2,9,pm)+'</select><span>分</span></label><label><select id="ed_ps" aria-label="ペースの秒">'+selOpts(0,59,ps,true)+'</select><span>秒</span></label></div>'
+          +'<p class="v-note">E の目安　'+dash(z.p)+'/km'+(cp&&z.w?' ・ '+dash(z.w)+'W':'')+'</p></div>'
+          +'<div class="v-res"><span>距離</span><span><b class="num" id="ed_res"></b> km</span></div>'}
+    }
+    h+='<button type="button" class="v-more" id="ed_more" aria-expanded="'+e.segOpen+'">'+(e.segOpen?'▾ 区間で入れる（閉じると距離・時間で入れる）':'▸ くわしく：区間で入れる')+'</button>';
+    if(e.segOpen)h+='<label>区間（E・M・T と距離か分）<input id="ed_seg" type="text" autocomplete="off" placeholder="例 E15分-T20分-E10分" value="'+esc(e.seg)+'"></label><p class="v-note" id="ed_hint"></p>';
+  }
+  h+='<label>メモ（任意）<input id="ed_memo" type="text" autocomplete="off" placeholder="例 予定は25km" value="'+esc(e.memo)+'"></label>'
+    +'<div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div>';
+  return h}
+function segHint(){const el=document.getElementById('ed_hint');if(!el)return;const sg=parseSegT(ED.seg);
+  if(!ED.seg.trim()){el.innerHTML='例 E15分-T20分-E10分、E3.2-T6.4-E3.2。分は各ゾーンの目安ペースで km に直します。';return}
+  if(!sg){el.innerHTML='<span class="v-err">読めませんでした。E・M・T のあとに距離（km）か「分」を書いてください。</span>';return}
+  const t=r1(sg.reduce((a,q)=>a+q.km,0));const by=['E','M','T'].map(z=>{const k=r1(sg.filter(q=>q.z===z).reduce((a,q)=>a+q.km,0));return k?z+' '+f1(k)+'km':''}).filter(Boolean).join('・');
+  el.innerHTML='合計 <b class="num">'+f1(t)+'km</b>（'+by+'）'+(sg.some(q=>q.min!=null)?' ・ 分は目安ペースで換算':'')}
+// 区間を書き換えたら、名前は E 以外の区間から付ける（例「T 20分」）。区間がもとのままなら名前もそのまま
+const segName=(e,keep)=>{if(keep&&e.seg===e.seg0)return keep;const c=(parseSegT(e.seg)||[]).filter(q=>q.z!=='E');return c.length?segTxt(c):(keep||'ポイント練習')};
+function edSave(x){const e=ED;let ed;
+  if(e.kind==='R')ed={title:'休養',txt:'完全休養',km:0,kind:'R',zones:[],eparts:null,memo:e.memo||'休養も練習の一部（ダニエルズ）',how:{mode:'km'},countKm:true};
+  else{let parts,txt,how;
+    if(e.segOpen){const sg=parseSegT(e.seg);if(!sg){segHint();const i=document.getElementById('ed_seg');if(i)i.focus();return false}
+      parts=sg.map(q=>[q.z,q.km]);txt=segTxt(sg);how={mode:'seg',src:e.seg}}
+    else if(e.mode==='time'){if(!(e.sec>0&&e.pace>0))return false;parts=[['E',r1(e.sec/e.pace)]];txt='ペース '+paceTxt(e.pace)+'/km';how={mode:'time',sec:e.sec,pace:e.pace};S.lastRun={sec:e.sec,pace:e.pace}}
+    else{const k=r1(+e.km||0);if(!(k>0)){const i=document.getElementById('ed_km');if(i)i.focus();return false}parts=[['E',k]];txt='E '+f1(k)+'km';how={mode:'km'}}
+    const km=r1(total(parts));const keep=x.kind===e.kind?nm(x.title):'';let title;
+    if(e.kind==='E')title=how.mode==='time'?'E '+minTxt(e.sec):how.mode==='seg'?'Eランニング':'E';
+    else if(e.kind==='Q1')title='Q1：'+(how.mode==='time'?'ロング走 '+minTxt(e.sec):how.mode==='seg'?segName(e,keep||'ロング走'):(keep||'ロング走'));
+    else title='Q2：'+(how.mode==='seg'?segName(e,keep):(keep||'ポイント練習'));
+    ed={title,txt,km,kind:e.kind,zones:[...new Set(parts.map(q=>q[0]))],eparts:parts,memo:e.memo,how,countKm:true}}
+  W8().edits[x.i]=ed;if(e.kind!=='R'&&!e.segOpen)S.edMode=e.mode;save();return true}
 /* ---------- 今週のメニューを変える ---------- */
 let eOpen={};
 const edlg=$('edit');
-function openEdit(){eOpen={};openEditor=null;try{edlg.showModal()}catch(e){edlg.setAttribute('open','')}renderEdit();const c=document.querySelector('#akm .v-edit-in');if(c)c.scrollTop=0}
+function openEdit(day){eOpen={};openEditor=null;const one=typeof day==='number';
+  if(one){TV=tvFor(weekSetup().n);const x=buildWeek()[day];if(!x||x.kind==='RACE')return;eOpen.days=true;openEditor=day;initED(x,true)}
+  try{edlg.showModal()}catch(e){edlg.setAttribute('open','')}renderEdit();const c=document.querySelector('#akm .v-edit-in');if(c)c.scrollTop=0;
+  if(one){const r=document.querySelector('#akm .v-dr.open');if(r)r.scrollIntoView({block:'start'})}}
 function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   const {n,p,km,pct,autoPct,q1,q2,o}=weekSetup();TV=tvFor(n);const days=buildWeek();const mon=curMonday();const sun=new Date(mon.getTime()+6*DAY);
   const raceOrRec=p&&(p.race||p.recover);const ovr=S.auto&&(o.pct!=null||o.km!=null);const w=weekData();const q=Z();
-  const acc=(id,title,sum,body)=>'<div class="v-acc'+(eOpen[id]?' open':'')+'"><button type="button" class="v-acch" data-acc="'+id+'" aria-expanded="'+!!eOpen[id]+'"><span><b>'+title+'</b><small>'+sum+'</small></span><span class="v-cv" aria-hidden="true"></span></button>'+(eOpen[id]?'<div class="v-accb">'+body+'</div>':'')+'</div>';
+  const acc=(id,ic,title,sum,val,body)=>'<div class="v-acc'+(eOpen[id]?' open':'')+'"><button type="button" class="v-acch" data-acc="'+id+'" aria-expanded="'+!!eOpen[id]+'">'+ic+'<span class="v-at"><b>'+title+'</b><small>'+sum+'</small></span><span class="v-av num">'+val+'</span><span class="v-cv" aria-hidden="true"></span></button>'+(eOpen[id]?'<div class="v-accb">'+body+'</div>':'')+'</div>';
+  const ico=(c,inner)=>'<span class="v-ic'+(c?' '+c:'')+'" aria-hidden="true">'+inner+'</span>';const kmV=k=>f1(k)+'<small>km</small>';
   let h='<div class="v-eh"><button type="button" class="v-x" id="akm-closeEdit" aria-label="閉じる">✕</button><h2>今週のメニューを変える</h2></div>'
     +'<p class="v-sub">'+md(mon)+'〜'+md(sun)+(S.auto&&n!==null?' ・ '+(n>1?n+'週前':n===1?'レース週':'レース後')+(p&&n>1?' ・ '+p.phase:''):'')+'</p>'
-    +'<p class="v-sub2">変更はすぐ保存され、この週だけに反映されます。</p>';
+    +'<p class="v-saved">'+IC.ok+'変更はすぐ保存（この週だけ）</p>';
   // 週間距離
   const chipList=[50,60,70,75,80,85,90,95,100,105,110];const rec=S.auto&&autoPct!=null?autoPct:null;if(rec!=null&&!chipList.includes(rec)){chipList.push(rec);chipList.sort((a,b)=>a-b)}
-  h+=acc('km','週間目標距離','<span class="num">'+km+'km ・ '+pct+'%</span>'+(ovr?' ・ 自分で変更':''),
+  h+=acc('km',ico('',IC.trend),'週間目標距離','ピーク週の <span class="num">'+pct+'%</span>'+(ovr?' ・ 自分で変更':''),kmV(km),
     '<div class="v-big num">'+km+'<small>km</small></div><div class="v-chips">'+chipList.map(k=>'<button type="button" class="v-chip num" aria-pressed="'+(pct===k)+'" data-pct="'+k+'">'+k+'%'+(k===rec?'<small>おすすめ</small>':'')+'</button>').join('')+'</div>'
     +'<p class="v-note">ピーク週 '+S.peak+'km × '+pct+'% ＝ '+km+'km。'+(S.auto&&p?(ovr?'自動なら'+autoPct+'%。いまは自分で変えています。':'自動：'+p.phase+'は'+autoPct+'%（'+p.note+'）'):'ダニエルズは、いちばん多い週の80〜100%で組むのを勧めています。')+'</p>'
     +'<div class="v-row"><label class="v-inl">ほかの%<input id="akm-pctInput" type="number" min="20" max="130" step="5" inputmode="numeric" value="'+pct+'"></label>'+(ovr?'<button type="button" class="v-link" id="akm-autoKm">自動に戻す</button>':'')+'</div>'
@@ -325,28 +396,32 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   // Q1・Q2
   const qList=(slot,opts,cur)=>raceOrRec?'<p class="v-note">'+(p.race?'レース週':'回復の時期')+'は自動で組みます。</p>':opts.map(op=>'<button type="button" class="v-opt" data-pick="'+slot+'" data-id="'+op.id+'" aria-pressed="'+(op.id===cur)+'"><span class="v-rd"></span><span class="v-ot">'+op.name+(S.auto&&p&&p[slot]===op.id?' <small>自動</small>':'')+'</span><span class="v-ok num">'+f1(total(op.parts))+'km</span><span class="v-ob">'+partsTxt(op)+'<br>'+op.memo+'</span></button>').join('')+'<p class="v-note">距離はこの週の上限（Mは週間距離の'+S.mCap+'%、Tは1回'+S.tCap+'%）から計算しています。</p>';
   const o1=q1Options(km).find(x=>x.id===q1),o2=q2Options(km).find(x=>x.id===q2);
-  h+=acc('q1','Q1 ロング走',raceOrRec?'自動':(o1?o1.name+' ・ <span class="num">'+f1(total(o1.parts))+'km</span>':'—'),qList('q1',q1Options(km),q1));
-  h+=acc('q2','Q2 ポイント練習',raceOrRec?'自動':(o2?o2.name+' ・ <span class="num">'+f1(total(o2.parts))+'km</span>':'—'),qList('q2',q2Options(km),q2));
+  const qd=k=>{const d=days.find(x=>x.kind===k);return d?' ・ '+d.d:''};
+  h+=acc('q1',ico('q','Q1'),'ロング走',raceOrRec?'自動で組みます':(o1?esc(o1.name)+qd('Q1'):'—'),raceOrRec||!o1?'':kmV(total(o1.parts)),qList('q1',q1Options(km),q1));
+  h+=acc('q2',ico('q q2','Q2'),'ポイント練習',raceOrRec?'自動で組みます':(o2?esc(o2.name)+qd('Q2'):'—'),raceOrRec||!o2?'':kmV(total(o2.parts)),qList('q2',q2Options(km),q2));
   // 日ごと
   const ne=Object.keys(o.edits||{}).length;
   let dh='<div class="v-dl">';days.forEach(x=>{const d=new Date(mon.getTime()+x.i*DAY);const zc=x.kind==='R'?'l':x.kind==='RACE'?'t':x.kind==='Q1'||x.kind==='Q2'?'t':'';
     dh+='<button type="button" class="v-dr'+(openEditor===x.i?' open':'')+'" data-day="'+x.i+'"><span class="v-dw2">'+x.d+'<small class="num">'+md(d)+'</small></span><span class="v-z '+zc+'">'+(x.kind==='R'?'休':x.kind==='RACE'?'本':x.kind)+'</span><span class="v-dn">'+esc(dname(x))+(x.edited?' <span class="v-ed">変更あり</span>':'')+(x.txt&&!(x.txt==='E '+f1(x.km)+'km')?'<small>'+esc(x.txt)+'</small>':'')+'</span><span class="v-dkm num">'+(x.kind==='RACE'?'本番':f1(x.km)+'km')+'</span></button>';
-    if(openEditor===x.i)dh+='<div class="v-editor"><div class="v-g2"><label>内容<input id="ed_title" type="text"></label><label>距離（km）<input id="ed_km" type="number" step="0.1" inputmode="decimal"></label></div><label>メニュー（E・M・T と距離を並べる）<input id="ed_txt" type="text" placeholder="例 E3.2-T3.2-E3.2"></label><p class="v-note" id="ed_hint">E・M・Tと距離を並べると（例 E6.4-T1.6-M3.2-E3.2）、距離とペースが自動で入ります</p><label>種類<select id="ed_kind"><option value="E">E</option><option value="Q1">Q1</option><option value="Q2">Q2</option><option value="R">休養</option></select></label><div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" id="ed_rest">休養にする</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div>'});
+    if(openEditor===x.i&&ED)dh+=edHTML()});
   const sumKm=r1(days.reduce((a,x)=>a+(x.countKm===false?0:(+x.km||0)),0));
   dh+='<div class="v-dsum"><span>合計 ・ 走る日 '+days.filter(x=>x.km>0).length+'日</span><b class="num">'+f1(sumKm)+'km</b></div></div>';
-  h+=acc('days','日ごとに書き換える','7日間'+(ne?' ・ 変更あり '+ne+'日':''),dh);
+  h+=acc('days',ico('',IC.cal),'日ごとに書き換える'+(ne?'<span class="v-badge">変更 '+ne+'日</span>':''),'7日間の中身・距離・時間','',dh);
   // ペースと上限
   const mCap=r1(km*S.mCap/100),tCap=r1(km*S.tCap/100),lo=r1(km*.25),hi=r1(km*.30);const cp=!!S.cp;
   const lim='<table class="v-tbl"><thead><tr><th></th>'+(cp?'<th>パワー（W）</th>':'')+'<th>ペース（/km）</th><th>1回の上限</th></tr></thead><tbody>'
     +[['E','',q.eW,q.eP,'残りの距離'],['M','m',q.mW,q.mP,f1(mCap)+'km'],['T','t',q.tW,q.tP,f1(tCap)+'km']].map(r=>'<tr><td><span class="v-z '+r[1]+'">'+r[0]+'</span></td>'+(cp?'<td class="num v-w">'+dash(r[2])+'</td>':'')+'<td class="num v-p">'+dash(r[3])+'</td><td class="v-c">'+r[4]+'</td></tr>').join('')
     +'<tr><td><span class="v-z l">L</span></td>'+(cp?'<td></td>':'')+'<td class="v-p" style="text-align:left">ロング走</td><td class="v-c num">'+f1(lo)+'〜'+f1(hi)+'km</td></tr></tbody></table><p class="v-note">VDOT '+TV.v+(S.auto?'（'+TV.lb+'）':'')+(cp?' ・ CP '+S.cp+'W':'')+'</p>';
-  h+=acc('lim','練習ペース・距離の目安','VDOT '+TV.v,lim);
+  h+=acc('lim',ico('',IC.gauge),'練習ペース・距離の目安','E・M・T の'+(cp?'パワーと':'')+'ペース','<span class="s">VDOT</span>'+TV.v,lim);
   // 練習バランス（いつも出す）
   const sum=r1(w.z.E+w.z.M+w.z.T);const q1d=w.days.find(x=>x.kind==='Q1');const lk=q1d?+q1d.km:0;
-  const bar=(label,txt,v,mx,over)=>'<div class="v-ck'+(over?' over':'')+'"><div class="v-ckh"><span>'+label+'</span><b class="num">'+txt+'</b></div><div class="v-ckb"><i style="width:'+Math.min(100,mx?v/mx*100:0)+'%"></i></div></div>';
-  let bh=bar('合計 / 目標',f1(sum)+' / '+km+'km',sum,km,sum-km>=1);
-  if(!raceOrRec){bh+=bar('ロング走（Q1）',f1(lk)+'km ・ '+(km?Math.round(lk/km*100):0)+'%（25〜30%）',lk,hi,lk>hi+0.05);bh+=bar('M（1回）',f1(w.mMax)+' / '+f1(mCap)+'km',w.mMax,mCap,w.mMax>mCap+0.05);bh+=bar('T（1回）',f1(w.tMax)+' / '+f1(tCap)+'km',w.tMax,tCap,w.tMax>tCap+0.05)}
-  h+='<div class="v-sec v-bal"><h2 class="v-h2">今週の練習バランス</h2>'+bh+'<p class="v-note">ダニエルズの上限：Mは1回で週間距離の'+S.mCap+'%、Tは1回で'+S.tCap+'%、ロング走は25〜30%。超えると赤で出ます。</p></div>';
+  const brow=(st,label,sub,val,word,ratio)=>'<div class="v-b '+st+'"><span class="v-st">'+IC[st]+'</span><div><div class="v-bn">'+label+'</div><div class="v-bs">'+sub+'</div></div><div class="v-br num">'+val+'<small>'+word+'</small></div><div class="v-bb"><i style="width:'+Math.max(0,Math.min(100,ratio*100))+'%"></i></div></div>';
+  const df=r1(sum-km);let bh=brow(df>=1?'up':df<=-1?'dn':'ok','合計','目標 <span class="num">'+km+'</span>km',kmV(sum),df>=1?f1(df)+'km 多い':df<=-1?f1(-df)+'km 少ない':'目標どおり',km?sum/km:0);
+  if(!raceOrRec){const lp=km?lk/km*100:0;
+    bh+=brow(!lk?'no':lp>30.5?'up':lp<24.5?'dn':'ok','ロング走（Q1）','目安 25〜30% ・ <span class="num">'+f1(lk)+'</span>km',Math.round(lp)+'%',!lk?'なし':lp>30.5?'多い':lp<24.5?'少ない':'範囲内',hi?lk/hi:0);
+    const cap=(lab,v,c)=>brow(!v?'no':v>c+0.05?'up':'ok',lab,'上限 <span class="num">'+f1(c)+'</span>km',kmV(v),!v?'なし':v>c+0.05?'上限を超える':'範囲内',c?v/c:0);
+    bh+=cap('M（1回）',w.mMax,mCap)+cap('T（1回）',w.tMax,tCap)}
+  h+='<div class="v-sec v-bal"><h2 class="v-h2">今週の練習バランス</h2>'+bh+'<p class="v-note v-leg"><span class="ok">'+IC.ok+'範囲内</span><span class="up">'+IC.up+'多い</span><span class="dn">'+IC.dn+'少ない</span><span class="no">'+IC.no+'なし</span></p><p class="v-note">ダニエルズの上限：Mは1回で週間距離の'+S.mCap+'%、Tは1回で'+S.tCap+'%、ロング走は25〜30%。</p></div>';
   h+='<button type="button" class="v-reset" id="akm-resetWeek"'+(S.weeks[wkey()]?'':' disabled')+'>この週を元に戻す</button>';
   $('vEdit').innerHTML=h;
   // 操作
@@ -354,14 +429,20 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   $('vEdit').querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{eOpen[b.dataset.acc]=!eOpen[b.dataset.acc];renderEdit()});
   $('vEdit').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const w8=W8(),id=b.dataset.id;if(b.dataset.pick==='q1'){w8.q1=id;delete w8.edits[S.q1Day];if(!S.auto)S.q1=id}else{w8.q2=id;delete w8.edits[S.q2Day];if(!S.auto)S.q2=id}save();render()});
   const pi=document.getElementById('akm-pctInput');if(pi)pi.onchange=e=>{const v=parseInt(e.target.value,10);if(v>=20&&v<=130)setPct(v)};
-  $('vEdit').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const i=+b.dataset.day;openEditor=openEditor===i?null:i;renderEdit()});
-  if(openEditor!==null){const x=days[openEditor];const ed=$('vEdit');
-    ed.querySelector('#ed_title').value=nm(x.title)||'';ed.querySelector('#ed_km').value=x.km;ed.querySelector('#ed_txt').value=x.txt||'';ed.querySelector('#ed_kind').value=['E','Q1','Q2','R'].includes(x.kind)?x.kind:'E';
-    const edTxt=ed.querySelector('#ed_txt'),edKm=ed.querySelector('#ed_km'),edHint=ed.querySelector('#ed_hint');
-    edTxt.oninput=()=>{const ps=parseSeg(edTxt.value);if(ps){edKm.value=total(ps);edHint.innerHTML='合計 <b class="num">'+f1(total(ps))+'km</b>（'+['E','M','T'].map(z=>{const k=r1(ps.filter(q=>q[0]===z).reduce((a,q)=>a+q[1],0));return k?z+' '+f1(k)+'km':''}).filter(Boolean).join('・')+'）'}};
-    ed.querySelector('#ed_save').onclick=()=>{const kind=ed.querySelector('#ed_kind').value;const ps=parseSeg(edTxt.value);const old=x.zones?x.zones:[];const tt=ed.querySelector('#ed_title').value;W8().edits[x.i]={title:(kind==='Q1'||kind==='Q2')&&!/^Q[12]：/.test(tt)?kind+'：'+tt:tt,txt:ps?partsTxt({parts:ps}):edTxt.value,km:ps?total(ps):(parseFloat(edKm.value)||0),kind,zones:kind==='R'?[]:(ps?[...new Set(ps.map(q=>q[0]))]:(old.length?old:['E'])),countKm:true};save();openEditor=null;render()};
-    ed.querySelector('#ed_rest').onclick=()=>{W8().edits[x.i]={title:'休養',txt:'完全休養',km:0,kind:'R',zones:[],memo:'休養も練習の一部（ダニエルズ）',countKm:true};save();openEditor=null;render()};
-    ed.querySelector('#ed_clear').onclick=()=>{delete W8().edits[x.i];save();openEditor=null;render()};
+  $('vEdit').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const i=+b.dataset.day;openEditor=openEditor===i?null:i;if(openEditor!==null)initED(days[i],false);renderEdit()});
+  if(openEditor!==null&&ED){const x=days[openEditor];const ed=$('vEdit');const q_=s=>ed.querySelector(s);
+    ed.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;renderEdit()});
+    ed.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{ED.mode=b.dataset.em;renderEdit()});
+    const res=()=>{const r=q_('#ed_res');if(r)r.textContent=ED.sec>0&&ED.pace>0?f1(r1(ED.sec/ED.pace)):'—'};res();
+    ['#ed_h','#ed_m'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.sec=(+q_('#ed_h').value)*3600+(+q_('#ed_m').value)*60;res()}});
+    ['#ed_pm','#ed_ps'].forEach(k=>{const el=q_(k);if(el)el.onchange=()=>{ED.pace=(+q_('#ed_pm').value)*60+(+q_('#ed_ps').value);res()}});
+    const la=q_('#ed_last');if(la)la.onclick=()=>{ED.sec=S.lastRun.sec;ED.pace=S.lastRun.pace;renderEdit()};
+    const ek=q_('#ed_km');if(ek)ek.oninput=()=>{ED.km=parseFloat(ek.value)||0};
+    const mo=q_('#ed_more');if(mo)mo.onclick=()=>{ED.segOpen=!ED.segOpen;renderEdit();if(ED.segOpen){const i=q_('#ed_seg');if(i&&!ED.seg)i.focus()}};
+    const sg=q_('#ed_seg');if(sg){sg.oninput=()=>{ED.seg=sg.value;segHint()};segHint()}
+    const me=q_('#ed_memo');me.oninput=()=>{ED.memo=me.value};
+    q_('#ed_save').onclick=()=>{if(!edSave(x))return;const ft=ED.fromToday;openEditor=null;ED=null;if(ft)edlg.close();render()};
+    q_('#ed_clear').onclick=()=>{delete W8().edits[x.i];save();openEditor=null;ED=null;render()};
   }
   const rw=$('resetWeek');rw.onclick=()=>askConfirm(md(mon)+'〜'+md(sun)+' の週を、自動の内容に戻しますか？ この週で変えた%・Q1・Q2・日ごとの書き換えが消えます。',()=>{delete S.weeks[wkey()];save();openEditor=null;render()});
 }
