@@ -688,3 +688,15 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   #akm .v-pl{position:sticky;top:12px}
   #akm .v-pr>.v-sec:first-child{margin-top:12px}
 }
+/* 2.2.1 PC はタブを下ではなく上（ヘッダーの真ん中）に出す。ヘッダーはスクロールしても上に残す */
+@media (min-width:1000px){
+  .top{position:sticky;top:0;z-index:19;height:60px;min-height:60px;box-sizing:border-box}
+  body{padding-bottom:0}
+  .v-tabs{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:60px;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
+  .v-tabs-in{height:100%;display:flex;gap:6px;align-items:center;max-width:none}
+  .v-tabs button{display:flex;align-items:center;gap:7px;font-size:14px;padding:8px 16px;border-radius:999px;color:var(--header-sub)}
+  .v-tabs button:hover{color:var(--header-text);background:rgba(255,255,255,.06)}
+  .v-tabs svg{width:19px;height:19px}
+  .v-tabs button[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+  #akm .v-pl{top:72px}
+}
