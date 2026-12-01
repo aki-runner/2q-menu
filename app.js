@@ -321,11 +321,21 @@ const secAt=fr=>1000/vFor(TV.v*fr)*60;
 const zSec=z=>z==='M'?timeFor(42195,TV.v)/42.195:z==='T'?secAt(.88):(secAt(.74)+secAt(.59))/2;
 const minTxt=sec=>Math.round(sec/60)+'分';
 // 区間：「E15分-T20分-E10分」「E3.2-T6.4-E3.2」。分は各ゾーンの目安ペースで km に直す
-const SEGRE=/([EMT])\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(分|MIN|KM)?/g;
-function parseSegT(str){const t=String(str||'').replace(/[Ａ-Ｚａ-ｚ０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toUpperCase();
-  const out=[];t.replace(SEGRE,(m,z,v,u)=>{v=parseFloat(v);const mn=u==='分'||u==='MIN';out.push({z,min:mn?v:null,km:mn?r1(v*60/zSec(z)):v});return''});
-  const rest=t.replace(SEGRE,'').replace(/[\s\-－ー―＋+・,、→>]/g,'');return out.length&&!rest?out:null}
-const segTxt=sg=>sg.map(q=>q.z+' '+(q.min!=null?f1(q.min)+'分':f1(q.km)+'km')).join('＋');
+// 区間：「E15分-T20分-E10分」「E3.2-T6.4-E3.2」。くり返しは「T2x2」「T1×5」「T3.2 3セット」「(T1-E0.4)x5」。「休2分」「レスト90秒」はつなぎとして読み、距離には入れない
+function parseSegT(str){let t=String(str||'').replace(/[Ａ-Ｚａ-ｚ０-９．（）＊]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toUpperCase().replace(/[×*]/g,'X');let i=0;
+  const sep=()=>{while(i<t.length&&/[\s\-－ー―＋+・,、→>\/]/.test(t[i]))i++};
+  const rep=()=>{const m=/^\s*(?:X\s*(\d+)\s*(?:SET|セット|本|回)?|(\d+)\s*(?:SET|セット|本|回))/.exec(t.slice(i));if(!m)return 1;i+=m[0].length;return Math.max(1,parseInt(m[1]||m[2],10))};
+  const seq=()=>{const out=[];for(;;){sep();if(i>=t.length||t[i]===')')return out;const s=t.slice(i);let m;
+    if(t[i]==='('){i++;const g=seq();if(g===null||t[i]!==')')return null;i++;if(!g.length)return null;out.push({g,n:rep()});continue}
+    if(m=/^([EMT])\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(分|MIN|KM)?/.exec(s)){i+=m[0].length;const v=parseFloat(m[2]);const mn=m[3]==='分'||m[3]==='MIN';out.push({z:m[1],min:mn?v:null,km:mn?r1(v*60/zSec(m[1])):v,n:rep()});continue}
+    if(m=/^(?:休憩?|レスト|REST|つなぎ|ジョグ)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(分|秒|MIN|SEC|S|M)?/.exec(s)){i+=m[0].length;const v=parseFloat(m[1]);const sec=/^(秒|SEC|S)$/.test(m[2]||'');out.push({rest:sec?v+'秒':(m[2]==='M'?v+'m':f1(v)+'分')});continue}
+    return null}};
+  const items=seq();if(!items||i<t.length)return null;
+  const flat=[];const walk=(a,k)=>{for(let r=0;r<k;r++)a.forEach(x=>{if(x.g)walk(x.g,x.n);else if(x.z)for(let j=0;j<x.n;j++)flat.push({z:x.z,min:x.min,km:x.km})})};walk(items,1);
+  if(!flat.length)return null;flat.items=items;return flat}
+const segItemTxt=a=>a.map(x=>x.rest?'休'+x.rest:x.g?'（'+segItemTxt(x.g)+'）×'+x.n:x.z+' '+(x.min!=null?f1(x.min)+'分':f1(x.km)+'km')+(x.n>1?'×'+x.n:'')).join('＋');
+const segTxt=sg=>sg.items?segItemTxt(sg.items):sg.map(q=>q.z+' '+(q.min!=null?f1(q.min)+'分':f1(q.km)+'km')).join('＋');
+const hasQ=x=>x.g?x.g.some(hasQ):(x.z&&x.z!=='E');
 let ED=null;
 function initED(x,fromToday){const h=x.how||{};const kind=['E','Q1','Q2','R'].includes(x.kind)?x.kind:'E';const sg=x.kind==='R'?[]:segsOf(x);
   const multi=sg.length>1;const src=h.mode==='seg'?h.src:(multi?sg.map(q=>q[0]+f1(q[1])).join('-'):'');
@@ -351,19 +361,19 @@ function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
           +'<div class="v-res"><span>距離</span><span><b class="num" id="ed_res"></b> km</span></div>'}
     }
     h+='<button type="button" class="v-more" id="ed_more" aria-expanded="'+e.segOpen+'">'+(e.segOpen?'▾ 区間で入れる（閉じると距離・時間で入れる）':'▸ くわしく：区間で入れる')+'</button>';
-    if(e.segOpen)h+='<label>区間（E・M・T と距離か分）<input id="ed_seg" type="text" autocomplete="off" placeholder="例 E15分-T20分-E10分" value="'+esc(e.seg)+'"></label><p class="v-note" id="ed_hint"></p>';
+    if(e.segOpen)h+='<label>区間（E・M・T と距離か分）<input id="ed_seg" type="text" autocomplete="off" placeholder="例 E3.2-T2x2-E3.2" value="'+esc(e.seg)+'"></label><p class="v-note" id="ed_hint"></p>';
   }
   if(e.kind!=='R'&&!e.segOpen)h+=tplSaveHTML();
   h+='<label>メモ（任意）<input id="ed_memo" type="text" autocomplete="off" placeholder="例 予定は25km" value="'+esc(e.memo)+'"></label>'
     +'<div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div></div>';
   return h}
 function segHint(){const el=ED.root.querySelector('#ed_hint');if(!el)return;const sg=parseSegT(ED.seg);
-  if(!ED.seg.trim()){el.innerHTML='例 E15分-T20分-E10分、E3.2-T6.4-E3.2。分は各ゾーンの目安ペースで km に直します。';return}
-  if(!sg){el.innerHTML='<span class="v-err">読めませんでした。E・M・T のあとに距離（km）か「分」を書いてください。</span>';return}
+  if(!ED.seg.trim()){el.innerHTML='例 E3.2-T2x2-E3.2、(T1-休1分)x5、E15分-T20分。分は各ゾーンの目安ペースで km に直します。休みは距離に入れません。';return}
+  if(!sg){el.innerHTML='<span class="v-err">読めませんでした。E・M・T のあとに距離（km）か「分」、くり返しは x2・3セットのように書いてください。</span>';return}
   const t=r1(sg.reduce((a,q)=>a+q.km,0));const by=['E','M','T'].map(z=>{const k=r1(sg.filter(q=>q.z===z).reduce((a,q)=>a+q.km,0));return k?z+' '+f1(k)+'km':''}).filter(Boolean).join('・');
   el.innerHTML='合計 <b class="num">'+f1(t)+'km</b>（'+by+'）'+(sg.some(q=>q.min!=null)?' ・ 分は目安ペースで換算':'')}
 // 区間を書き換えたら、名前は E 以外の区間から付ける（例「T 20分」）。区間がもとのままなら名前もそのまま
-const segName=(e,keep)=>{if(keep&&e.seg===e.seg0)return keep;const c=(parseSegT(e.seg)||[]).filter(q=>q.z!=='E');return c.length?segTxt(c):(keep||'ポイント練習')};
+const segName=(e,keep)=>{if(keep&&e.seg===e.seg0)return keep;const sg=parseSegT(e.seg);const c=sg?sg.items.filter(hasQ):[];return c.length?segItemTxt(c):(keep||'ポイント練習')};
 function edSave(x){const e=ED;let ed;
   if(e.kind==='R')ed={title:'休養',txt:'完全休養',km:0,kind:'R',zones:[],eparts:null,memo:e.memo||'休養も練習の一部（ダニエルズ）',how:{mode:'km'},countKm:true};
   else{let parts,txt,how;
@@ -493,6 +503,7 @@ function renderDay(){if(dayIdx===null||!ED)return;TV=tvFor(weekSetup().n);const 
   $('closeDay').onclick=()=>ddlg.close();
   wireED($('vDay'),x,renderDay,()=>{ddlg.close();render()})}
 ddlg.addEventListener('close',()=>{dayIdx=null;ED=null;$('vDay').innerHTML=''});
+[edlg,ddlg].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 const cdlg=$('confirm');let cYes=null;
 function askConfirm(msg,yes,label){$('confirmMsg').textContent=msg;$('confirmYes').textContent=label||'元に戻す';cYes=yes;try{cdlg.showModal()}catch(e){if(confirm(msg))yes()}}
 $('confirmNo').onclick=()=>cdlg.close();$('confirmYes').onclick=()=>{cdlg.close();if(cYes)cYes()};
