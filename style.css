@@ -705,14 +705,13 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 #akm .v-pbal:empty{display:none}
 #akm .v-h3{font-size:14px;font-weight:800;margin:0 0 2px}
 #akm .v-pbal .v-b{padding:7px 0}
-/* 2.3.0 ポイント練習の「ほかの案」 */
-#akm .v-alt{margin-top:12px;display:grid;gap:6px}
-#akm .v-alt .v-lab{margin-bottom:0}
-#akm .v-altb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-#akm .v-altb b{display:block;font-size:14px}
-#akm .v-altb small{display:block;font-size:12px;color:var(--faint);line-height:1.4}
-#akm .v-altb>.num{font-weight:800;font-size:16px;white-space:nowrap}
-#akm .v-altb>.num small{display:inline;font-size:11px;color:var(--sub);margin-left:1px}
-#akm .v-altb{padding:8px 12px}
-#akm .v-altb>span:first-child{min-width:0}
-#akm .v-altb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2.3.1 ポイント練習の「ほかの案に替える」：1行ずつ、名前と距離だけ */
+#akm .v-alt{margin-top:14px}
+#akm .v-alt .v-lab{margin-bottom:6px}
+#akm .v-altl{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+#akm .v-altb{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border:0;border-radius:0;background:var(--field);color:var(--text);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+#akm .v-altb+.v-altb{border-top:1px solid var(--line2)}
+#akm .v-altn{flex:1;min-width:0}
+#akm .v-altk{font-weight:800;font-size:15px;white-space:nowrap}
+#akm .v-altk small{font-size:11px;color:var(--sub);margin-left:1px}
+#akm .v-altc{color:var(--faint);font-size:16px}

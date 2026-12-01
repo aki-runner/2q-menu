@@ -237,7 +237,7 @@ function renderPractice(ws){
     /* 2.3.0 開いたカードに「ほかの案」。押すとその週のQ1・Q2をその案に替える（今週のメニューを変えると同じ動き） */
     const st=weekSetup();const noAlt=p&&(p.race||p.recover);
     const altHTML=x=>{if(noAlt)return '';const slot=x.kind==='Q1'?'q1':'q2';const cur=slot==='q1'?st.q1:st.q2;const opts=(slot==='q1'?q1Options(km):q2Options(km)).filter(o=>o.id!==cur);if(!opts.length)return '';
-      return '<div class="v-alt"><div class="v-lab">ほかの案（押すと替わる）</div>'+opts.map(o=>'<button type="button" class="v-altb" data-alt="'+slot+'" data-id="'+o.id+'" data-day="'+x.i+'"><span><b>'+esc(o.name)+'</b><small>'+esc(partsTxt(o))+'</small></span><span class="num">'+f1(total(o.parts))+'<small>km</small></span></button>').join('')+'</div>'};
+      return '<div class="v-alt"><div class="v-lab">ほかの案に替える</div><div class="v-altl">'+opts.map(o=>'<button type="button" class="v-altb" data-alt="'+slot+'" data-id="'+o.id+'" data-day="'+x.i+'"><span class="v-altn">'+esc(o.name)+'</span><span class="v-altk num">'+f1(total(o.parts))+'<small>km</small></span><span class="v-altc" aria-hidden="true">›</span></button>').join('')+'</div></div>'};
     $('vQs').innerHTML=qs.map(x=>{const d=new Date(mon.getTime()+x.i*DAY);const rl=Math.round((d-t0)/DAY);const op=isOpen(x.i);
       const segs=segsOf(x);const showTxt=x.txt&&segs.length>1;
       return '<div class="v-qp'+(op?' open':'')+'"><button type="button" class="v-qh" data-q="'+x.i+'" aria-expanded="'+op+'"><span class="v-q">'+x.kind+'</span><span>'+mdw(d)+(rl===0?'・今日':rl===1?'・明日':'')+'</span><span class="v-cv" aria-hidden="true"></span></button>'
