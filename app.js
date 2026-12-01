@@ -187,7 +187,8 @@ function zoneTable(rows,withKm){const cp=!!S.cp;
 /* ---------- 練習タブ ---------- */
 let qOpen={};
 function renderPractice(ws){
-  const {n,p,km,pct,autoPct}=weekSetup();TV=tvFor(n);const days=buildWeek();const mon=curMonday();const sun=new Date(mon.getTime()+6*DAY);const t0=today0();
+  const {n,p,km,pct,autoPct}=weekSetup();TV=tvFor(n);const days=buildWeek();
+  {const rr=p&&(p.race||p.recover);const bw=weekData();const bb=document.getElementById('akm-vBal');if(bb)bb.innerHTML=rr?'':'<h3 class="v-h3">今週の練習バランス</h3>'+balRows(km,bw,rr,false)+BAL_LEG}const mon=curMonday();const sun=new Date(mon.getTime()+6*DAY);const t0=today0();
   // レースと今の時期
   const r=parseISO(S.raceDate);const dl=r?Math.round((r-t0)/DAY):null;
   const w0=ws.length?ws[0]:null;let meta='';
@@ -394,6 +395,18 @@ function openEdit(day){eOpen={};openEditor=null;const one=typeof day==='number';
   if(one){TV=tvFor(weekSetup().n);const x=buildWeek()[day];if(!x||x.kind==='RACE')return;eOpen.days=true;openEditor=day;initED(x,true)}
   try{edlg.showModal()}catch(e){edlg.setAttribute('open','')}renderEdit();const c=document.querySelector('#akm .v-edit-in');if(c)c.scrollTop=0;
   if(one){const r=document.querySelector('#akm .v-dr.open');if(r)r.scrollIntoView({block:'start'})}}
+/* 2.3.0 今週の練習バランス（今週のメニューを変える・練習タブの両方で使う）。total=false なら合計の行を出さない */
+function balRows(km,w,raceOrRec,total){
+  const mCap=r1(km*S.mCap/100),tCap=r1(km*S.tCap/100),hi=r1(km*.30);
+  const sum=r1(w.z.E+w.z.M+w.z.T);const q1d=w.days.find(x=>x.kind==='Q1');const lk=q1d?+q1d.km:0;const kmV=k=>f1(k)+'<small>km</small>';
+  const brow=(st,label,sub,val,word,ratio)=>'<div class="v-b '+st+'"><span class="v-st">'+IC[st]+'</span><div><div class="v-bn">'+label+'</div><div class="v-bs">'+sub+'</div></div><div class="v-br num">'+val+'<small>'+word+'</small></div><div class="v-bb"><i style="width:'+Math.max(0,Math.min(100,ratio*100))+'%"></i></div></div>';
+  const df=r1(sum-km);let bh=total?brow(df>=1?'up':df<=-1?'dn':'ok','合計','目標 <span class="num">'+km+'</span>km',kmV(sum),df>=1?f1(df)+'km 多い':df<=-1?f1(-df)+'km 少ない':'目標どおり',km?sum/km:0):'';
+  if(!raceOrRec){const lp=km?lk/km*100:0;
+    bh+=brow(!lk?'no':lp>30.5?'up':lp<24.5?'dn':'ok','ロング走（Q1）','目安 25〜30% ・ <span class="num">'+f1(lk)+'</span>km',Math.round(lp)+'%',!lk?'なし':lp>30.5?'多い':lp<24.5?'少ない':'範囲内',hi?lk/hi:0);
+    const cap=(lab,v,c)=>brow(!v?'no':v>c+0.05?'up':'ok',lab,'上限 <span class="num">'+f1(c)+'</span>km',kmV(v),!v?'なし':v>c+0.05?'上限を超える':'範囲内',c?v/c:0);
+    bh+=cap('M（1回）',w.mMax,mCap)+cap('T（1回）',w.tMax,tCap)}
+  return bh}
+const BAL_LEG='<p class="v-note v-leg"><span class="ok">'+IC.ok+'範囲内</span><span class="up">'+IC.up+'多い</span><span class="dn">'+IC.dn+'少ない</span><span class="no">'+IC.no+'なし</span></p>';
 function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   const {n,p,km,pct,autoPct,q1,q2,o}=weekSetup();TV=tvFor(n);const days=buildWeek();const mon=curMonday();const sun=new Date(mon.getTime()+6*DAY);
   const raceOrRec=p&&(p.race||p.recover);const ovr=S.auto&&(o.pct!=null||o.km!=null);const w=weekData();const q=Z();
@@ -431,15 +444,9 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
     +'<tr><td><span class="v-z l">L</span></td>'+(cp?'<td></td>':'')+'<td class="v-p" style="text-align:left">ロング走</td><td class="v-c num">'+f1(lo)+'〜'+f1(hi)+'km</td></tr></tbody></table><p class="v-note">VDOT '+TV.v+(S.auto?'（'+TV.lb+'）':'')+(cp?' ・ CP '+S.cp+'W':'')+'</p>';
   h+=acc('lim',ico('',IC.gauge),'練習ペース・距離の目安','E・M・T の'+(cp?'パワーと':'')+'ペース','<span class="s">VDOT</span>'+TV.v,lim);
   // 練習バランス（いつも出す）
-  const sum=r1(w.z.E+w.z.M+w.z.T);const q1d=w.days.find(x=>x.kind==='Q1');const lk=q1d?+q1d.km:0;
-  const brow=(st,label,sub,val,word,ratio)=>'<div class="v-b '+st+'"><span class="v-st">'+IC[st]+'</span><div><div class="v-bn">'+label+'</div><div class="v-bs">'+sub+'</div></div><div class="v-br num">'+val+'<small>'+word+'</small></div><div class="v-bb"><i style="width:'+Math.max(0,Math.min(100,ratio*100))+'%"></i></div></div>';
-  const df=r1(sum-km);let bh=brow(df>=1?'up':df<=-1?'dn':'ok','合計','目標 <span class="num">'+km+'</span>km',kmV(sum),df>=1?f1(df)+'km 多い':df<=-1?f1(-df)+'km 少ない':'目標どおり',km?sum/km:0);
-  if(!raceOrRec){const lp=km?lk/km*100:0;
-    bh+=brow(!lk?'no':lp>30.5?'up':lp<24.5?'dn':'ok','ロング走（Q1）','目安 25〜30% ・ <span class="num">'+f1(lk)+'</span>km',Math.round(lp)+'%',!lk?'なし':lp>30.5?'多い':lp<24.5?'少ない':'範囲内',hi?lk/hi:0);
-    const cap=(lab,v,c)=>brow(!v?'no':v>c+0.05?'up':'ok',lab,'上限 <span class="num">'+f1(c)+'</span>km',kmV(v),!v?'なし':v>c+0.05?'上限を超える':'範囲内',c?v/c:0);
-    bh+=cap('M（1回）',w.mMax,mCap)+cap('T（1回）',w.tMax,tCap)}
+  const bh=balRows(km,w,raceOrRec,true);
   h+='</div><div class="v-ecr">';
-  h+='<div class="v-sec v-bal"><h2 class="v-h2">今週の練習バランス</h2>'+bh+'<p class="v-note v-leg"><span class="ok">'+IC.ok+'範囲内</span><span class="up">'+IC.up+'多い</span><span class="dn">'+IC.dn+'少ない</span><span class="no">'+IC.no+'なし</span></p><p class="v-note">ダニエルズの上限：Mは1回で週間距離の'+S.mCap+'%、Tは1回で'+S.tCap+'%、ロング走は25〜30%。</p></div>';
+  h+='<div class="v-sec v-bal"><h2 class="v-h2">今週の練習バランス</h2>'+bh+BAL_LEG+'<p class="v-note">ダニエルズの上限：Mは1回で週間距離の'+S.mCap+'%、Tは1回で'+S.tCap+'%、ロング走は25〜30%。</p></div>';
   h+='<button type="button" class="v-reset" id="akm-resetWeek"'+(S.weeks[wkey()]?'':' disabled')+'>この週を元に戻す</button>';
   h+='</div></div>';
   $('vEdit').innerHTML=h;

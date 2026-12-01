@@ -700,3 +700,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .v-tabs button[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
   #akm .v-pl{top:72px}
 }
+/* 2.3.0 練習タブの練習バランス（ポイント練習の下） */
+#akm .v-pbal{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+#akm .v-pbal:empty{display:none}
+#akm .v-h3{font-size:14px;font-weight:800;margin:0 0 2px}
+#akm .v-pbal .v-b{padding:7px 0}
