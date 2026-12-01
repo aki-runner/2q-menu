@@ -219,7 +219,11 @@ function renderPractice(ws){
   const back=$('vBack');back.hidden=isToday;if(!isToday){const td=t0;back.textContent='今日に戻る（'+md(td)+' '+wdOf(td)+'）';back.onclick=()=>{weekOffset=0;viewDay=todayIdx();render()}}
   // 週のカレンダー
   $('vWeekLabel').innerHTML='<b class="num">'+md(mon)+' 〜 '+md(sun)+'</b><small>'+(S.auto&&n!==null?(n>1?'レース'+n+'週前':n===1?'レース週':'レース後')+(p&&n>1?' ・ '+p.phase:''):'')+(weekOffset===0?'（今週）':'')+'</small>';
-  $('vWeekSum').innerHTML='<span>週間目標距離</span><span><b class="num">'+km+'</b> km<span class="v-of">ピーク週の'+pct+'%</span></span>';
+  {const sm=r1(days.reduce((a,x)=>a+(x.countKm===false||x.kind==='RACE'?0:(+x.km||0)),0));const df=r1(sm-km);const st=df>=1?'up':df<=-1?'dn':'ok';
+   $('vWeekSum').className='v-wsum2 '+st;
+   $('vWeekSum').innerHTML='<div class="v-wr"><span>週間距離<small>（予定の合計 / 目標）</small></span><b class="num">'+f1(sm)+'<em> / '+km+'</em><small> km</small></b></div>'
+    +'<div class="v-wb"><i style="width:'+Math.min(100,km?sm/Math.max(sm,km)*100:0)+'%"></i><u style="left:'+(km?Math.min(100,km/Math.max(sm,km)*100):100)+'%"></u></div>'
+    +'<div class="v-wf"><span>ピーク週の'+pct+'%</span><b>'+(st==='up'?'目標より +'+f1(df)+'km':st==='dn'?'目標より −'+f1(-df)+'km':'目標どおり')+'</b></div>'}
   $('vStrip').innerHTML=days.map((x,i)=>{const d=new Date(mon.getTime()+i*DAY);const rl=Math.round((d-t0)/DAY);const lb=x.kind==='R'?'休':x.kind==='RACE'?'本番':x.kind;
     return '<button type="button" class="v-d'+(x.kind==='Q1'||x.kind==='Q2'||x.kind==='RACE'?' q':'')+(rl===0?' now':'')+(i===viewDay&&rl!==0?' sel':'')+(rl<0?' past':'')+'" data-di="'+i+'"><span class="v-dw">'+x.d+'</span><span class="v-dd num">'+md(d)+'</span><span class="v-ty">'+lb+'</span><span class="v-dk num">'+(x.kind==='RACE'?'':(+x.km?f1(x.km):'–'))+'</span></button>'}).join('');
   $('vStrip').querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{viewDay=+b.dataset.di;render()});
@@ -333,7 +337,7 @@ function initED(x,fromToday){const h=x.how||{};const kind=['E','Q1','Q2','R'].in
 const selOpts=(a,b,cur,pad)=>{let o='';for(let i=a;i<=b;i++)o+='<option value="'+i+'"'+(i===cur?' selected':'')+'>'+(pad?String(i).padStart(2,'0'):i)+'</option>';return o};
 function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
   const seg=(k,opts,cur)=>'<div class="v-seg">'+opts.map(o=>'<button type="button" data-'+k+'="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>').join('')+'</div>';
-  let h='<div class="v-editor">'+tplHTML()+'<div><div class="v-lab">種類</div>'+seg('ek',[['E','E'],['Q1','Q1'],['Q2','Q2'],['R','休養']],e.kind)+'</div>';
+  const tph=tplHTML();let h='<div class="v-editor'+(tph?' has-tp':'')+'">'+(tph?'<div class="v-ec1">'+tph+'</div>':'')+'<div class="v-ec2"><div><div class="v-lab">種類</div>'+seg('ek',[['E','E'],['Q1','Q1'],['Q2','Q2'],['R','休養']],e.kind)+'</div>';
   if(e.kind!=='R'){
     if(!e.segOpen){
       h+='<div><div class="v-lab">入れ方</div>'+seg('em',[['km','距離'],['time','時間']],e.mode)+'</div>';
@@ -351,7 +355,7 @@ function edHTML(){const e=ED;const z=zinfo('E');const cp=!!S.cp;
   }
   if(e.kind!=='R'&&!e.segOpen)h+=tplSaveHTML();
   h+='<label>メモ（任意）<input id="ed_memo" type="text" autocomplete="off" placeholder="例 予定は25km" value="'+esc(e.memo)+'"></label>'
-    +'<div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div>';
+    +'<div class="v-acts"><button type="button" id="ed_clear">元に戻す</button><button type="button" class="pr" id="ed_save">この日を変更</button></div></div></div>';
   return h}
 function segHint(){const el=ED.root.querySelector('#ed_hint');if(!el)return;const sg=parseSegT(ED.seg);
   if(!ED.seg.trim()){el.innerHTML='例 E15分-T20分-E10分、E3.2-T6.4-E3.2。分は各ゾーンの目安ペースで km に直します。';return}
@@ -388,6 +392,7 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   let h='<div class="v-eh"><button type="button" class="v-x" id="akm-closeEdit" aria-label="閉じる">✕</button><h2>今週のメニューを変える</h2></div>'
     +'<p class="v-sub">'+md(mon)+'〜'+md(sun)+(S.auto&&n!==null?' ・ '+(n>1?n+'週前':n===1?'レース週':'レース後')+(p&&n>1?' ・ '+p.phase:''):'')+'</p>'
     +'<p class="v-saved">'+IC.ok+'変更はすぐ保存（この週だけ）</p>';
+  h+='<div class="v-ecols"><div class="v-ecl">';
   // 週間距離
   const chipList=[50,60,70,75,80,85,90,95,100,105,110];const rec=S.auto&&autoPct!=null?autoPct:null;if(rec!=null&&!chipList.includes(rec)){chipList.push(rec);chipList.sort((a,b)=>a-b)}
   h+=acc('km',ico('',IC.trend),'週間目標距離','ピーク週の <span class="num">'+pct+'%</span>'+(ovr?' ・ 自分で変更':''),kmV(km),
@@ -423,8 +428,10 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
     bh+=brow(!lk?'no':lp>30.5?'up':lp<24.5?'dn':'ok','ロング走（Q1）','目安 25〜30% ・ <span class="num">'+f1(lk)+'</span>km',Math.round(lp)+'%',!lk?'なし':lp>30.5?'多い':lp<24.5?'少ない':'範囲内',hi?lk/hi:0);
     const cap=(lab,v,c)=>brow(!v?'no':v>c+0.05?'up':'ok',lab,'上限 <span class="num">'+f1(c)+'</span>km',kmV(v),!v?'なし':v>c+0.05?'上限を超える':'範囲内',c?v/c:0);
     bh+=cap('M（1回）',w.mMax,mCap)+cap('T（1回）',w.tMax,tCap)}
+  h+='</div><div class="v-ecr">';
   h+='<div class="v-sec v-bal"><h2 class="v-h2">今週の練習バランス</h2>'+bh+'<p class="v-note v-leg"><span class="ok">'+IC.ok+'範囲内</span><span class="up">'+IC.up+'多い</span><span class="dn">'+IC.dn+'少ない</span><span class="no">'+IC.no+'なし</span></p><p class="v-note">ダニエルズの上限：Mは1回で週間距離の'+S.mCap+'%、Tは1回で'+S.tCap+'%、ロング走は25〜30%。</p></div>';
   h+='<button type="button" class="v-reset" id="akm-resetWeek"'+(S.weeks[wkey()]?'':' disabled')+'>この週を元に戻す</button>';
+  h+='</div></div>';
   $('vEdit').innerHTML=h;
   // 操作
   $('closeEdit').onclick=()=>edlg.close();
