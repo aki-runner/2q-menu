@@ -36,9 +36,12 @@
 <div id="akm">
 <!-- 練習タブ -->
 <section class="v-tab" id="akm-tabPractice" data-tab="practice">
+ <div class="v-pcol v-pl">
   <div class="v-race" id="akm-vRace"></div>
   <div class="v-today" id="akm-vToday" aria-live="polite"></div>
   <button class="v-back" type="button" id="akm-vBack" hidden></button>
+ </div>
+ <div class="v-pcol v-pr">
   <div class="v-sec">
     <div class="v-wnav"><button class="v-ib" type="button" id="akm-prevWeek" aria-label="前の週">‹</button><div class="v-wlabel" id="akm-vWeekLabel"></div><button class="v-ib" type="button" id="akm-nextWeek" aria-label="次の週">›</button></div>
     <div class="v-wsum" id="akm-vWeekSum"></div>
@@ -50,6 +53,7 @@
     <div id="akm-vQs"></div>
     <button class="v-btn" type="button" id="akm-openEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>今週のメニューを変える</button>
   </div>
+ </div>
 </section>
 
 <!-- 全体計画タブ -->

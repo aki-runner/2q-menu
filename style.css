@@ -680,3 +680,11 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   #akm-vDay .v-editor.has-tp{grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
 }
 @media (min-width:700px){#akm dialog#akm-day[open]{height:auto;max-height:min(90vh,960px)}#akm dialog#akm-day .v-edit-in{height:auto;max-height:min(90vh,960px)}}
+/* 2.2.0 PC の練習タブは2列（左：レース・その日の練習、右：週・ポイント練習）。ほかのタブは今の幅のまま */
+@media (min-width:1000px){
+  .v-main{max-width:1120px}
+  #akm-tabPlan,#akm-tabSet,.v-main .v-about,.v-main #ad-bottom{max-width:600px;margin-left:auto;margin-right:auto}
+  #akm-tabPractice:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+  #akm .v-pl{position:sticky;top:12px}
+  #akm .v-pr>.v-sec:first-child{margin-top:12px}
+}
