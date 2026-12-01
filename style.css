@@ -561,3 +561,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .v-tabs button[aria-current=page]{color:var(--acc)}
 #akm .v-tt.long{font-size:20px}
 #akm .v-pb span{font-size:11px}
+#akm .v-cur{display:block}
+#akm .v-curt{display:flex;justify-content:space-between;align-items:flex-end}
+#akm .v-curgo{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;padding:12px 0 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#akm .v-meta span:last-child{white-space:nowrap}
+#akm .v-legend{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

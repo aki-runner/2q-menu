@@ -191,7 +191,7 @@ function renderPractice(ws){
   // レースと今の時期
   const r=parseISO(S.raceDate);const dl=r?Math.round((r-t0)/DAY):null;
   const w0=ws.length?ws[0]:null;let meta='';
-  if(S.auto&&w0&&w0.p){const e=effortOf(w0.n,w0.p);const pw=phaseWeek(w0.n);meta='<b>'+w0.p.phase+'</b>'+(pw?' '+pw[0]+'週目':'')+(e&&e!==w0.p.phase?' ・ '+e:'')}
+  if(S.auto&&w0&&w0.p){const e=effortOf(w0.n,w0.p);const pw=phaseWeek(w0.n);meta=w0.p.race?esc(String(w0.p.note).split('。')[0]):'<b>'+w0.p.phase+'</b>'+(pw?' '+pw[0]+'週目':'')+(e&&e!==w0.p.phase?' ・ '+e:'')}
   else if(!S.auto)meta='自動で組まない設定';
   const tv0=tvFor(w0?w0.n:null);
   const raceName=S.raceName?esc(S.raceName):'レース';
@@ -202,7 +202,7 @@ function renderPractice(ws){
   const t=days[viewDay];const dd=new Date(mon.getTime()+viewDay*DAY);const rel=Math.round((dd-t0)/DAY);const isToday=rel===0;
   const lab=isToday?'今日の練習':'練習';const relTxt=rel===1?'・明日':rel===-1?'・昨日':'';
   const simple=t.kind==='R'||t.kind==='RACE'||t.txt==='E '+f1(t.km)+'km';
-  const zs=(t.zones||[]);const cp=!!S.cp;
+  const zs=(()=>{const sg=t.kind==='RACE'?[]:segsOf(t);const u=[...new Set(sg.map(q=>q[0]))];return u.length?u:(t.zones||[])})();const cp=!!S.cp;
   let zh='';if(zs.length){zh='<div class="v-tz'+(cp?'':' nocp')+'"><span></span>'+(cp?'<span class="v-lbl">目安パワー</span>':'')+'<span class="v-lbl">目安ペース</span>';
     zs.forEach(z=>{const i=zinfo(z);zh+='<span class="v-z '+(ZC[z]||'')+'">'+z+'</span>'+(cp?'<span class="v-bw num">'+(i.w?dash(i.w)+'<small>W</small>':'—')+'</span>':'')+'<span class="v-bp num">'+dash(i.p)+'<small>/km</small></span>'});zh+='</div>'}
   let nx='';{let nd=null,nDate=new Date(dd.getTime()+DAY);if(viewDay<6)nd=days[viewDay+1];else{weekOffset++;nd=buildWeek()[0];weekOffset--}
@@ -252,8 +252,9 @@ function renderPlanTab(ws){
     +'<div class="v-legend2"><span><i class="lg be"></i>E</span><span><i class="lg bm"></i>M</span><span><i class="lg bt"></i>T</span><span><i class="lg tgl"></i>目標</span><span class="v-of">ピーク週 '+S.peak+'km</span></div>'
     +'<div class="v-chart" id="akm-vChart"></div>';
   const sw=ws[sel];const se=new Date(sw.mon.getTime()+6*DAY);
-  h+='<div class="v-cur"><div><div class="v-lbl" style="color:var(--acc)">'+(sel===0?'今週':'表示中の週')+'・'+(sw.n>1?sw.n+'週前':'レース週')+'</div><div class="v-cvn num">'+sw.km+'<small>km</small></div><div class="v-of">'+md(sw.mon)+'〜'+md(se)+' ・ '+sw.p.phase+'</div></div><div class="v-of">ピーク週の'+sw.pct+'%</div></div>'
-    +'<p class="v-note">棒を押すと、その週を選べます。もう一度押すと練習タブでその週を開きます。</p></div>';
+  h+='<div class="v-cur"><div class="v-curt"><div><div class="v-lbl" style="color:var(--acc)">'+(sel===0?'今週':'選んだ週')+'・'+(sw.n>1?sw.n+'週前':'レース週')+'</div><div class="v-cvn num">'+sw.km+'<small>km</small></div><div class="v-of">'+md(sw.mon)+'〜'+md(se)+(sw.n>1?' ・ '+sw.p.phase:'')+'</div></div><div class="v-of">ピーク週の'+sw.pct+'%</div></div>'
+    +'<button type="button" class="v-curgo" id="akm-goWeek"><span>この週の練習を見る</span><span aria-hidden="true">›</span></button></div>'
+    +'<p class="v-note">棒を押すと、その週を選べます。</p></div>';
   // 目標タイム
   const tN=S.vRace?fmtT(timeFor(42195,S.vRace)):'—',tG=S.vGoal?fmtT(timeFor(42195,S.vGoal)):'—';
   h+='<div class="v-sec"><div class="v-sech"><h2 class="v-h2">目標タイム</h2><span class="v-r">VDOTからのフル換算</span></div><div class="v-goal"><div><div class="v-lbl">今の実力</div><div class="v-gv num">'+tN+'</div><div class="v-of">直近のレース・VDOT '+S.vRace+'</div></div><div><div class="v-lbl">本番の目標</div><div class="v-gv num">'+tG+'</div><div class="v-of">予想VDOT '+S.vGoal+'</div></div></div></div>';
@@ -271,6 +272,7 @@ function renderPlanTab(ws){
       +'<div class="v-wchart" id="akm-vWChart"></div><p class="v-note">準備期〜強化期で減らし、ピーク期からはキープ。ダニエルズの本の数字ではなく目安です。</p></div>'}
   box.innerHTML=h;
   drawChart(ws,unit,sel);if(WP)drawWeight(ws,WP);
+  $('goWeek').onclick=()=>{weekOffset=sel;viewDay=sel===0?todayIdx():0;showTab('practice')};
   box.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{S.chartUnit=b.dataset.unit;save();render()});
 }
 function drawChart(ws,unit,sel){
@@ -292,7 +294,7 @@ function drawChart(ws,unit,sel){
   segs.forEach(([a,b,l])=>{const xa=x0+a*per+pad,xb=x0+b*per+pad+bw;g+='<line class="sg" x1="'+xa+'" x2="'+xb+'" y1="'+(y0+24)+'" y2="'+(y0+24)+'"/>'+((xb-xa)>22?'<text x="'+((xa+xb)/2)+'" y="'+(y0+39)+'" text-anchor="middle" class="sl">'+l+'</text>':'')});
   g+='<text x="'+(x0-6)+'" y="'+(y0+14)+'" text-anchor="end" class="ax">週前</text>';
   el.innerHTML='<svg viewBox="0 0 '+cw+' '+(y0+46)+'" width="100%" style="display:block" role="img" aria-label="レースまでの週ごとの距離">'+g+'</svg>';
-  el.querySelectorAll('[data-wo]').forEach(n=>n.addEventListener('click',()=>{const o=+n.dataset.wo;if(o===sel&&o===weekOffset){weekOffset=o;viewDay=o===0?todayIdx():0;showTab('practice')}else{weekOffset=o;viewDay=o===0?todayIdx():0}render()}));
+  el.querySelectorAll('[data-wo]').forEach(n=>n.addEventListener('click',()=>{const o=+n.dataset.wo;weekOffset=o;viewDay=o===0?todayIdx():0;render()}));
 }
 function drawWeight(ws,WP){const el=$('vWChart');const cw=el.clientWidth||358,x0=30,h=50,top=18,y0=top+h;const per=(cw-x0-2)/ws.length;
   const lo=Math.min(...WP.t,WP.goal),hi=Math.max(...WP.t),rg=Math.max(hi-lo,0.5);const pts=WP.t.map((v,i)=>[x0+i*per+per/2,y0-(v-lo)/rg*h]);
@@ -319,7 +321,7 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
     '<div class="v-big num">'+km+'<small>km</small></div><div class="v-chips">'+chipList.map(k=>'<button type="button" class="v-chip num" aria-pressed="'+(pct===k)+'" data-pct="'+k+'">'+k+'%'+(k===rec?'<small>おすすめ</small>':'')+'</button>').join('')+'</div>'
     +'<p class="v-note">ピーク週 '+S.peak+'km × '+pct+'% ＝ '+km+'km。'+(S.auto&&p?(ovr?'自動なら'+autoPct+'%。いまは自分で変えています。':'自動：'+p.phase+'は'+autoPct+'%（'+p.note+'）'):'ダニエルズは、いちばん多い週の80〜100%で組むのを勧めています。')+'</p>'
     +'<div class="v-row"><label class="v-inl">ほかの%<input id="akm-pctInput" type="number" min="20" max="130" step="5" inputmode="numeric" value="'+pct+'"></label>'+(ovr?'<button type="button" class="v-link" id="akm-autoKm">自動に戻す</button>':'')+'</div>'
-    +'<p class="v-note">%を変えると、この週の日ごとの書き換えは消えます。</p>');
+    +'<p class="v-note">%を変えると、この週の日ごとの書き換えは消えます（書き換えがあるときは確認が出ます）。</p>');
   // Q1・Q2
   const qList=(slot,opts,cur)=>raceOrRec?'<p class="v-note">'+(p.race?'レース週':'回復の時期')+'は自動で組みます。</p>':opts.map(op=>'<button type="button" class="v-opt" data-pick="'+slot+'" data-id="'+op.id+'" aria-pressed="'+(op.id===cur)+'"><span class="v-rd"></span><span class="v-ot">'+op.name+(S.auto&&p&&p[slot]===op.id?' <small>自動</small>':'')+'</span><span class="v-ok num">'+f1(total(op.parts))+'km</span><span class="v-ob">'+partsTxt(op)+'<br>'+op.memo+'</span></button>').join('')+'<p class="v-note">距離はこの週の上限（Mは週間距離の'+S.mCap+'%、Tは1回'+S.tCap+'%）から計算しています。</p>';
   const o1=q1Options(km).find(x=>x.id===q1),o2=q2Options(km).find(x=>x.id===q2);
@@ -364,7 +366,7 @@ function renderEdit(){if(!edlg.open&&!edlg.hasAttribute('open'))return;
   const rw=$('resetWeek');rw.onclick=()=>askConfirm(md(mon)+'〜'+md(sun)+' の週を、自動の内容に戻しますか？ この週で変えた%・Q1・Q2・日ごとの書き換えが消えます。',()=>{delete S.weeks[wkey()];save();openEditor=null;render()});
 }
 const cdlg=$('confirm');let cYes=null;
-function askConfirm(msg,yes){$('confirmMsg').textContent=msg;cYes=yes;try{cdlg.showModal()}catch(e){if(confirm(msg))yes()}}
+function askConfirm(msg,yes,label){$('confirmMsg').textContent=msg;$('confirmYes').textContent=label||'元に戻す';cYes=yes;try{cdlg.showModal()}catch(e){if(confirm(msg))yes()}}
 $('confirmNo').onclick=()=>cdlg.close();$('confirmYes').onclick=()=>{cdlg.close();if(cYes)cYes()};
 
 /* ---------- タブ ---------- */
@@ -400,7 +402,8 @@ root.addEventListener('click',e=>{
   const k=e.target.closest('[data-pct]');if(k){setPct(+k.dataset.pct);return}
   if(e.target.id==='akm-autoKm'){delete W8().km;delete W8().pct;save();render()}
 });
-function setPct(v){if(S.auto){W8().pct=v;delete W8().km}else S.pct=v;W8().edits={};save();render()}
+function setPct(v){const go=()=>{if(S.auto){W8().pct=v;delete W8().km}else S.pct=v;W8().edits={};save();render()};
+  const ne=Object.keys(wo().edits||{}).length;if(ne)askConfirm('この週は '+ne+'日分を手で書き換えています。週間目標距離を'+v+'%に変えると、その書き換えは消えます。変えますか？',go,'変える');else go()}
 $('openEdit').addEventListener('click',openEdit);
 $('prevWeek').addEventListener('click',()=>{weekOffset--;render()});
 $('nextWeek').addEventListener('click',()=>{weekOffset++;render()});
@@ -415,7 +418,7 @@ $('c_toSpeed').addEventListener('click',()=>{if(calcV){S.vRace=calcV;save();rend
 $('c_toMara').addEventListener('click',()=>{if(calcV){S.vGoal=calcV;save();render();$('saveNote').textContent='予想VDOTを更新しました'}});
 $('s_sunStart').addEventListener('change',e=>{const v=e.target.value==='1';if(v===S.sunStart)return;const sh=v?1:6;S.q1Day=(S.q1Day+sh)%7;S.q2Day=(S.q2Day+sh)%7;S.restDay=(S.restDay+sh)%7;S.sunStart=v;DAYS=v?DAYS_SUN:DAYS_MON;S.weeks={};viewDay=todayIdx();save();render();$('saveNote').textContent='保存しました'});
 ['q1Day','q2Day','restDay'].forEach(k=>$('s_'+k).addEventListener('change',e=>{S[k]=+e.target.value;S.weeks={};save();render();$('saveNote').textContent='保存しました'}));
-$('resetAll').addEventListener('click',()=>askConfirm('すべての設定と書き換えを初期値に戻しますか？',()=>{S=JSON.parse(JSON.stringify(DEF));DAYS=DAYS_SUN;save();openEditor=null;weekOffset=0;viewDay=todayIdx();render();$('saveNote').textContent='初期値に戻しました'}));
+$('resetAll').addEventListener('click',()=>askConfirm('すべての設定と書き換えを初期値に戻しますか？',()=>{S=JSON.parse(JSON.stringify(DEF));DAYS=DAYS_SUN;save();openEditor=null;weekOffset=0;viewDay=todayIdx();render();$('saveNote').textContent='初期値に戻しました'},'初期値に戻す'));
 ['wNow','wGoal'].forEach(k=>$('s_'+k).addEventListener('change',e=>{const v=parseFloat(e.target.value);S[k]=v>0?v:0;save();render();$('saveNote').textContent='保存しました'}));
 
 const firstRun=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
