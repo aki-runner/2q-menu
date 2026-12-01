@@ -725,3 +725,4 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   #akm dialog.v-edit.v-drag{animation:none}
 }
 @keyframes v-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@media (max-width:699px){#akm .v-eh .v-x{display:none}#akm .v-eh{padding-bottom:12px}}
